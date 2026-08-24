@@ -1,7 +1,7 @@
 [project]
 name = "findoc-rag"
 version = "0.1.0"
-description = "Verifiable RAG for complex Chinese listed-company documents"
+description = "Evidence-first Builder and independent Auditor for Chinese annual reports"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = [
@@ -17,6 +17,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.3",
+    "pytest-cov>=6.0",
     "ruff>=0.9",
 ]
 api = [

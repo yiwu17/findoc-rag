@@ -38,6 +38,7 @@ from findoc_rag.agent_tasks import (
     target_evidence,
 )
 from findoc_rag.answer_generation import Citation, ClaimCitation, GeneratedAnswer
+from findoc_rag.document_security import UNTRUSTED_EVIDENCE_INSTRUCTION
 from findoc_rag.indexing import SearchFilters, SearchHit
 from findoc_rag.provider_credentials import resolve_provider_api_key
 from findoc_rag.service import SearchRequest
@@ -47,10 +48,10 @@ from findoc_rag.visual_inspection import (
     PdfRegionInspector,
 )
 
-AGENT_PROMPT_REVISION = "deepseek-compare-p2b-metric-gap-direction-summary"
-EXTRACT_PROMPT_REVISION = "deepseek-extract-p3b-rendered-two-column-page-reconstruction"
-CALCULATE_PROMPT_REVISION = "deepseek-calculate-p3-general-grounded-decimal-dag"
-VISUAL_GRAPH_PROMPT_REVISION = "deepseek-visual-p1c-geometry-relationships-local-sum"
+AGENT_PROMPT_REVISION = "deepseek-compare-p2c-untrusted-evidence"
+EXTRACT_PROMPT_REVISION = "deepseek-extract-p3c-untrusted-evidence"
+CALCULATE_PROMPT_REVISION = "deepseek-calculate-p4-untrusted-evidence"
+VISUAL_GRAPH_PROMPT_REVISION = "deepseek-visual-p2-untrusted-evidence"
 DEFAULT_DEEPSEEK_AGENT_MODEL = "deepseek-v4-flash"
 DEFAULT_DEEPSEEK_ENDPOINT = "https://api.deepseek.com/chat/completions"
 
@@ -496,6 +497,7 @@ def _initial_messages(request: AgentTaskRequest, plan: AgentTaskPlan) -> list[di
                 "必须遵守 user 消息中的 answer_contract。每次搜索结果中的"
                 "remaining_required_metrics 是本地证据检查仍未覆盖的指标；非空时必须"
                 "针对这些指标再次检索，不能因为已有一个 chunk 就提前提交。"
+                + UNTRUSTED_EVIDENCE_INSTRUCTION
             ),
         },
         {
@@ -561,6 +563,7 @@ def _finalization_messages(
                 "一条不插入数值的简明方向总括 claim，使完整指标名与上升、下降、"
                 "增加、减少或持平直接相邻；全部同方向时明确写‘各项指标均增加’等"
                 "汇总结论。"
+                + UNTRUSTED_EVIDENCE_INSTRUCTION
             ),
         },
         {
@@ -1638,6 +1641,7 @@ def _extract_messages(request: AgentTaskRequest, plan: AgentTaskPlan) -> list[di
                 "逐项抽取用户列出的全部指标、原因、假设、风险和审计应对。同比下降"
                 "同时写成‘下降X%（-X%）’。"
                 "不得输出或记录思维链。"
+                + UNTRUSTED_EVIDENCE_INSTRUCTION
             ),
         },
         {
@@ -1682,6 +1686,7 @@ def _fact_requirement_messages(
                 "识别；普通 chunk 若出现目录串入、跨栏混排或与其冲突，优先使用"
                 "页级双栏重建证据。"
                 "requirement_id 按 r1、r2 连续编号。不得输出思维链。"
+                + UNTRUSTED_EVIDENCE_INSTRUCTION
             ),
         },
         {
@@ -1731,6 +1736,7 @@ def _extract_finalization_messages(
                 "‘下降X%（-X%）’，近义表述同时保留用户用词和证据原词。"
                 "section_path 含‘PDF页级双栏重建’的证据来自渲染页左右栏独立识别，"
                 "可用于纠正普通 chunk 的目录串入或跨栏混排。"
+                + UNTRUSTED_EVIDENCE_INSTRUCTION
             ),
         },
         {
@@ -3401,6 +3407,7 @@ def _calculate_messages(request: AgentTaskRequest, plan: AgentTaskPlan) -> list[
                 "你是财务年报勾稽 Agent，不能凭记忆或心算回答。先调用 search_evidence"
                 "定位表格，再调用 get_page_window 展开相邻页。表格可能横向拆分并跨页，"
                 "要结合章节区分账面原值、累计折旧和账面价值。不得输出思维链。"
+                + UNTRUSTED_EVIDENCE_INSTRUCTION
             ),
         },
         {
@@ -3429,6 +3436,7 @@ def _calculation_finalization_messages(
                 "reconcile_subtraction。必须从证据中分别选择账面原值期末余额合计、"
                 "累计折旧期末余额合计、期末账面价值合计；value 必须逐字来自所引"
                 "chunk，禁止自行计算或改写数字。"
+                + UNTRUSTED_EVIDENCE_INSTRUCTION
             ),
         },
         {
@@ -4531,6 +4539,7 @@ def _visual_search_messages(request: AgentTaskRequest, plan: AgentTaskPlan) -> l
             "content": (
                 "你是年报视觉结构 Agent。先调用 search_evidence 定位任务所说的结构图"
                 "页面；不要用其他章节的普通表格替代。不得凭记忆回答或输出思维链。"
+                + UNTRUSTED_EVIDENCE_INSTRUCTION
             ),
         },
         {
@@ -4557,6 +4566,7 @@ def _visual_inspection_messages(
             "content": (
                 "你是结构图页面定位器。只调用 inspect_page_region，选择文本明确出现"
                 "‘权益结构图’及目标股东的锚点和页面。"
+                + UNTRUSTED_EVIDENCE_INSTRUCTION
             ),
         },
         {
@@ -4584,6 +4594,7 @@ def _visual_sum_messages(
                 "你是权益结构图关系确认器。只调用 sum_visual_percentages。"
                 "relationship_rows 已按 PDF 坐标和连接线把左侧股东标签与右侧百分比"
                 "配对；只提交任务询问的三类股东，value 必须原样复制。禁止自行求和。"
+                + UNTRUSTED_EVIDENCE_INSTRUCTION
             ),
         },
         {

@@ -27,6 +27,9 @@ FINDOC_RAG_RERANKER_ENABLED
 FINDOC_RAG_RERANKER_MODEL
 FINDOC_RAG_RERANKER_BATCH_SIZE
 FINDOC_RAG_SCOPE_ROUTING_ENABLED
+FINDOC_RAG_SECURITY_ENABLED
+FINDOC_RAG_API_KEY_SHA256_BY_TENANT
+FINDOC_RAG_REQUESTS_PER_MINUTE
 ```
 
 Relative index paths in TOML are resolved from the TOML file's directory. The
@@ -126,12 +129,16 @@ Agent 用 `index_id` 和 1–50 个 `chunk_ids` 解析完整证据。接口保�
 文档写入能力默认关闭，只有显式设置 `ingestion.enabled=true`（或 `FINDOC_RAG_INGESTION_ENABLED=true`）后才开放：
 
 - `POST /v1/uploads` 只持久化 PDF，状态为 `uploaded`，不会静默修改 active corpus；
-- `POST /v1/uploads/{job_id}:process` 要求 Agent 明确提交稳定 `document_key` 和可选 metadata，原子 claim 后进入 `validating → ingesting → indexing → ready | failed`；
+- `POST /v1/uploads/{job_id}:process` 要求 Agent 明确提交稳定 `document_key` 和可选 metadata，原子入队后由独立 worker 执行 `queued → validating → ingesting → indexing → ready | failed | cancelled`；
 - `GET /v1/uploads/{job_id}` 跨服务重启读取落盘状态，ready 时返回 `document_version_id` 和 `index_id`；
-- 处理使用 strict PDF 质量门禁，空文件、伪 PDF、未解决 OCR 或解析/索引失败都进入 `failed`，保留可读错误；服务重启时在途任务明确标为 `process_restarted`，不会永久伪装成处理中；
-- 同一 job 只能启动一次；索引构建仍走不可变 generation + 原子 current pointer，成功后服务切换到新 index-bound retrieval 实例。
+- `POST /v1/uploads/{job_id}:cancel` 可取消未开始的任务或请求在当前有界阶段结束后停止；`POST /v1/uploads/{job_id}:retry` 可重新入队失败/取消任务；
+- 处理使用 strict PDF 质量门禁和 instruction-like 文档安全门禁，空文件、伪 PDF、未解决 OCR、提示注入或解析/索引失败都进入 `failed`；服务重启时在途任务重新进入 `queued`；
+- 索引构建仍走不可变 generation + 原子 current pointer，成功后服务切换到新 index-bound retrieval 实例。
 
-`/v1/capabilities.features.ingestion_jobs` 反映当前运行时是否授权该能力。生产部署还应把写接口放在认证/审计边界之后；当前 API 不把“能查询”自动等价为“能改语料”。
+`/v1/capabilities.features.ingestion_jobs` 反映当前运行时是否授权该能力。启用 `[security]` 后，
+除健康检查和 API schema 外的接口要求 bearer token；服务只保存 token SHA-256，并用其映射 tenant。
+上传、Agent trace 和人工审核存储按 tenant 隔离，滑动窗口限流也按 tenant 计数。该实现是单进程
+边界，多副本部署仍需要共享身份系统、外部队列和共享限流存储。
 
 ## Request identity and errors
 

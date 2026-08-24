@@ -15,6 +15,7 @@ from findoc_rag.config import (
     ObservabilitySettings,
     RetrievalSettings,
     ScopeRoutingSettings,
+    SecuritySettings,
 )
 from findoc_rag.corpus import CurrentIndexPointer
 from findoc_rag.documents.models import BoundingBox, DocumentChunk, ElementReference
@@ -125,7 +126,11 @@ async def upload_and_process(app, pdf_bytes: bytes):
                     },
                 },
             )
-            status = await client.get(f"/v1/uploads/{job_id}")
+            for _ in range(300):
+                status = await client.get(f"/v1/uploads/{job_id}")
+                if status.json()["status"] in {"ready", "failed", "cancelled"}:
+                    break
+                await asyncio.sleep(0.01)
     return uploaded, started, status
 
 
@@ -174,6 +179,39 @@ def test_health_index_and_search_endpoints(tmp_path: Path) -> None:
     assert metrics.json()["success_count"] == 1
 
 
+def test_optional_authentication_and_tenant_rate_limit(tmp_path: Path) -> None:
+    index_dir = build_test_index(tmp_path)
+    digest = hashlib.sha256(b"secret-a").hexdigest()
+    settings = app_settings(index_dir, tmp_path).model_copy(
+        update={
+            "security": SecuritySettings(
+                enabled=True,
+                api_key_sha256_by_tenant={"tenant-a": digest},
+                requests_per_minute=1,
+            )
+        }
+    )
+
+    health, unauthorized, allowed, limited = asyncio.run(
+        request_app(
+            create_app(settings),
+            [
+                ("GET", "/health/live", None, None),
+                ("GET", "/v1/index", None, None),
+                ("GET", "/v1/index", None, {"Authorization": "Bearer secret-a"}),
+                ("GET", "/v1/index", None, {"Authorization": "Bearer secret-a"}),
+            ],
+        )
+    )
+
+    assert health.status_code == 200
+    assert unauthorized.status_code == 401
+    assert unauthorized.headers["WWW-Authenticate"] == "Bearer"
+    assert allowed.status_code == 200
+    assert limited.status_code == 429
+    assert int(limited.headers["Retry-After"]) >= 1
+
+
 def test_upload_is_explicitly_disabled_by_default(tmp_path: Path) -> None:
     app = create_app(app_settings(build_test_index(tmp_path), tmp_path))
 
@@ -214,7 +252,7 @@ def test_upload_job_persists_and_reaches_index_bound_ready_state(
     body = status.json()
     assert uploaded.status_code == 202
     assert started.status_code == 202
-    assert started.json()["status"] == "validating"
+    assert started.json()["status"] == "queued"
     assert status.status_code == 200
     assert body["status"] == "ready"
     assert body["document_version_id"]

@@ -6,6 +6,7 @@ import pymupdf
 from pydantic import BaseModel
 
 from findoc_rag.chunking import ChunkingConfig, build_chunking_report, chunk_document
+from findoc_rag.document_security import DocumentSecurityConfig, scan_document_chunks
 from findoc_rag.documents.pdf import PdfExtractionConfig, parse_pdf
 from findoc_rag.documents.quality import PdfQualityConfig, evaluate_pdf_quality
 from findoc_rag.io import write_text_lf
@@ -38,6 +39,7 @@ def build_processing_fingerprint(
     parser_version: str = pymupdf.VersionBind,
     ocr_config: dict | None = None,
     quality_config: dict | None = None,
+    document_security_config: dict | None = None,
 ) -> tuple[str, dict]:
     """Return a canonical fingerprint and its auditable processing components."""
     components = {
@@ -46,6 +48,11 @@ def build_processing_fingerprint(
         "chunking_config": chunking_config.model_dump(mode="json"),
         "ocr_config": OCR_CONFIG if ocr_config is None else ocr_config,
         "quality_config": QUALITY_CONFIG if quality_config is None else quality_config,
+        "document_security_config": (
+            DocumentSecurityConfig().model_dump(mode="json")
+            if document_security_config is None
+            else document_security_config
+        ),
     }
     canonical = json.dumps(
         components,
@@ -71,6 +78,7 @@ def ingest_pdf(
     metadata: dict | None = None,
     pdf_quality_config: PdfQualityConfig | None = None,
     pdf_extraction_config: PdfExtractionConfig | None = None,
+    document_security_config: DocumentSecurityConfig | None = None,
 ) -> IngestionResult:
     resolved_source = source.resolve(strict=True)
     content_hash = file_sha256(resolved_source)
@@ -86,6 +94,7 @@ def ingest_pdf(
     config = chunking_config or ChunkingConfig()
     quality_config = pdf_quality_config or PdfQualityConfig()
     extraction_config = pdf_extraction_config or PdfExtractionConfig()
+    security_config = document_security_config or DocumentSecurityConfig()
     processing_fingerprint, processing_components = build_processing_fingerprint(
         config,
         ocr_config=(
@@ -94,6 +103,7 @@ def ingest_pdf(
             else extraction_config.model_dump(mode="json")
         ),
         quality_config=quality_config.model_dump(mode="json"),
+        document_security_config=security_config.model_dump(mode="json"),
     )
     decision = registry.begin_ingestion(
         document_key,
@@ -121,6 +131,7 @@ def ingest_pdf(
     chunks_path = version_directory / "chunks.jsonl"
     report_path = version_directory / "chunking-report.json"
     quality_report_path = version_directory / "pdf-quality-report.json"
+    security_report_path = version_directory / "document-security-report.json"
     manifest_path = version_directory / "ingestion-manifest.json"
 
     try:
@@ -131,6 +142,12 @@ def ingest_pdf(
         chunks = chunk_document(document, config)
         if not chunks:
             raise ValueError("Document produced no chunks")
+        security_report = scan_document_chunks(chunks, security_config)
+        if security_report.blocked:
+            raise ValueError(
+                "Document security gate rejected instruction-like content: "
+                f"{security_report.high_severity_count} high-severity chunks"
+            )
         report = build_chunking_report(document, chunks, config)
 
         _atomic_write_text(document_path, document.model_dump_json(indent=2) + "\n")
@@ -142,6 +159,10 @@ def ingest_pdf(
         _atomic_write_text(
             quality_report_path,
             quality_report.model_dump_json(indent=2) + "\n",
+        )
+        _atomic_write_text(
+            security_report_path,
+            security_report.model_dump_json(indent=2) + "\n",
         )
         _atomic_write_text(
             manifest_path,
@@ -158,6 +179,7 @@ def ingest_pdf(
                     "chunks_path": chunks_path.as_posix(),
                     "chunking_report_path": report_path.as_posix(),
                     "pdf_quality_report_path": quality_report_path.as_posix(),
+                    "document_security_report_path": security_report_path.as_posix(),
                     "chunk_count": len(chunks),
                     "chunking_config": config.model_dump(mode="json"),
                 },

@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -88,4 +89,35 @@ def test_configuration_rejects_unknown_nested_key(tmp_path: Path) -> None:
     config.write_text("[retrieval]\ntopK = 7\n", encoding="utf-8")
 
     with pytest.raises(ValidationError, match="topK"):
+        load_settings(config, environ={})
+
+
+def test_security_credentials_load_from_json_environment() -> None:
+    digest = hashlib.sha256(b"tenant-secret").hexdigest()
+
+    settings = load_settings(
+        environ={
+            "FINDOC_RAG_SECURITY_ENABLED": "true",
+            "FINDOC_RAG_API_KEY_SHA256_BY_TENANT": '{"tenant-a":"' + digest + '"}',
+            "FINDOC_RAG_REQUESTS_PER_MINUTE": "25",
+        }
+    )
+
+    assert settings.security.enabled is True
+    assert settings.security.api_key_sha256_by_tenant == {"tenant-a": digest}
+    assert settings.security.requests_per_minute == 25
+
+
+def test_security_credentials_reject_path_like_tenant_id(tmp_path: Path) -> None:
+    config = tmp_path / "findoc-rag.toml"
+    config.write_text(
+        """
+[security]
+enabled = true
+api_key_sha256_by_tenant = { "../escape" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+""".strip(),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValidationError, match="tenant IDs"):
         load_settings(config, environ={})

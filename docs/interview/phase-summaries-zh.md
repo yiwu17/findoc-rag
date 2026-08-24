@@ -96,16 +96,20 @@ RAG 评估分两层：**检索侧保证能找到，生成侧保证用得好**。
 
 待做：多公司多年度 document-blind 评测、第二人独立复核（Cohen's kappa）、不同 provider 独立 judge、置信区间（题目层/文档层 bootstrap）、OOV 实例人工审核。
 
-## Agent-ready 工程闭环（✅ 单机可演示）
+## 双 Agent 工程闭环（✅ 新协议与并发闭环完成，❌ 自然收益/在线默认未通过）
 
 - `/v1/query` 返回版本化 `outcome`、route/filter、index/trace identity 与 claim→citation，Agent 不用解析自然语言猜控制流；
 - `/v1/capabilities` 只声明当前索引和配置真实具备的能力；`/v1/evidence:resolve` 用 index ID + chunk SHA 防止索引切换后证据漂移；
 - 上传默认无写权限，显式授权后才进入 `validating → ingesting → indexing → ready/failed`，任务落盘、质量门禁和不可变索引切换均 fail-closed；
-- 边界：当前是单机 BackgroundTasks 闭环，不冒充分布式 Agent 平台；生产还需认证、外部 worker、租约/心跳、重试和多进程 reload。
+- 旧在线高风险 Verifier 的首次 48 题 frozen 配对为 0 修复、1 回退，是明确负优化；
+- 新协议改为 Evidence Builder 事实账本、Blind Claim Auditor 独立取证、Builder 一次回应和确定性 Resolver；正常 calibration/dev 0 误修，10 个受控数值 fault 10/10 修复；
+- Case Board 只传事件指针，Evidence Index 共享证据；100 case / 16 worker 压测中 225/225 任务完成、425 事件、0 不变量错误；
+- 上传改为落盘队列和独立 worker，支持重启恢复、取消和重试；API 提供可选 token 哈希认证、租户隔离与限流；
+- 边界：自然集仍 0 fixed，新 Case Board 还不是网页/API 默认路径，SQLite 不冒充分布式 Agent 平台；多副本生产需要 PostgreSQL、外部队列和共享限流。
 
 面试一句话：
 
-> 我没有只做一个 `/chat` 接口，而是把 RAG 输出设计成 Agent 可消费的证据契约：控制流、能力发现、证据解析、索引身份和引用哈希都可机读，并把语料写入做成显式授权的持久化状态机。
+> 我先用 frozen 配对证明“主 Agent + Verifier”是负优化，再把它重构成 Evidence Builder、Blind Auditor 和确定性 Resolver；受控错误 10/10 修复、并发状态 0 错误，但自然收益尚未成立，因此自动修正和在线默认仍关闭。
 
 ## 对外/对内口径（重要）
 

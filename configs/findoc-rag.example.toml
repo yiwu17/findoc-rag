@@ -26,3 +26,10 @@ enabled = true
 trace_db = "../data/traces/retrieval.sqlite3"
 capture_query_text = false
 max_recorded_hits = 20
+
+[security]
+# Enable for shared or remotely reachable deployments. Store only SHA-256
+# digests of bearer tokens, mapped to stable tenant IDs.
+enabled = false
+api_key_sha256_by_tenant = {}
+requests_per_minute = 120

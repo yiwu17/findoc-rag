@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 from uuid import uuid4
 
-from fastapi import BackgroundTasks, FastAPI, Header, Request, Response
+from fastapi import FastAPI, Header, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -31,6 +31,7 @@ from findoc_rag.deepseek_agent import (
     DeepSeekToolCallingModel,
     DeepSeekVisualGraphAgent,
 )
+from findoc_rag.document_security import DocumentSecurityConfig
 from findoc_rag.documents.models import DocumentChunk
 from findoc_rag.documents.pdf import PdfExtractionConfig
 from findoc_rag.documents.quality import PdfQualityConfig
@@ -52,6 +53,7 @@ from findoc_rag.query_routing import (
     route_finance_query,
 )
 from findoc_rag.registry import DocumentRegistry
+from findoc_rag.security import ApiKeyAuthenticator, SlidingWindowRateLimiter
 from findoc_rag.service import (
     QueryRequest,
     RetrievalService,
@@ -61,6 +63,7 @@ from findoc_rag.service import (
 )
 from findoc_rag.time_utils import resolve_relative_time
 from findoc_rag.upload_jobs import (
+    PersistentUploadWorker,
     StartUploadProcessingRequest,
     UploadJob,
     UploadJobStore,
@@ -210,11 +213,11 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     resolved_settings = settings or load_settings()
     upload_root = resolved_settings.ingestion.upload_root
     upload_jobs = UploadJobStore(upload_root)
-    agent_task_store = AgentTaskStore(
-        Path(os.getenv("FINDOC_RAG_AGENT_TASK_DIR", "data/agent/tasks"))
-    )
-    human_review_store = HumanReviewStore(
-        Path(os.getenv("FINDOC_RAG_HUMAN_REVIEW_DIR", "data/agent/reviews"))
+    agent_task_root = Path(os.getenv("FINDOC_RAG_AGENT_TASK_DIR", "data/agent/tasks"))
+    human_review_root = Path(os.getenv("FINDOC_RAG_HUMAN_REVIEW_DIR", "data/agent/reviews"))
+    authenticator = ApiKeyAuthenticator(resolved_settings.security)
+    rate_limiter = SlidingWindowRateLimiter(
+        resolved_settings.security.requests_per_minute
     )
     source_manifest_value = os.getenv("FINDOC_RAG_AGENT_SOURCE_MANIFEST", "").strip()
     source_manifest = Path(source_manifest_value).resolve() if source_manifest_value else None
@@ -223,9 +226,9 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        interrupted = upload_jobs.fail_interrupted_jobs()
-        if interrupted:
-            logger.warning("Marked %d interrupted upload jobs as failed", interrupted)
+        recovered = upload_jobs.recover_interrupted_jobs()
+        if recovered:
+            logger.warning("Recovered %d interrupted upload jobs", recovered)
         app.state.retrieval_service = RetrievalService(
             resolved_settings.retrieval,
             resolved_settings.observability,
@@ -246,7 +249,16 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             if source_manifest is not None
             else None
         )
-        yield
+        upload_worker = PersistentUploadWorker(
+            upload_jobs,
+            lambda job, payload: process_upload_job(job, payload, app),
+        )
+        app.state.upload_worker = upload_worker
+        upload_worker.start()
+        try:
+            yield
+        finally:
+            upload_worker.stop()
 
     app = FastAPI(
         title="FinDocRAG Retrieval API",
@@ -274,6 +286,41 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             else uuid4().hex
         )
         request.state.request_id = request_id
+        public_path = (
+            request.url.path in {"/", "/favicon.ico", "/health/live", "/health/ready"}
+            or request.url.path.startswith("/ui/")
+        )
+        identity = authenticator.authenticate(request.headers.get("Authorization"))
+        if identity is None and not public_path:
+            return JSONResponse(
+                status_code=401,
+                headers={"X-Request-ID": request_id, "WWW-Authenticate": "Bearer"},
+                content={
+                    "request_id": request_id,
+                    "error": {
+                        "code": "authentication_required",
+                        "message": "A valid tenant API key is required",
+                    },
+                },
+            )
+        request.state.tenant_id = identity.tenant_id if identity is not None else "public"
+        if not public_path:
+            allowed, retry_after = rate_limiter.allow(request.state.tenant_id)
+            if not allowed:
+                return JSONResponse(
+                    status_code=429,
+                    headers={
+                        "X-Request-ID": request_id,
+                        "Retry-After": str(retry_after),
+                    },
+                    content={
+                        "request_id": request_id,
+                        "error": {
+                            "code": "rate_limit_exceeded",
+                            "message": "Tenant request rate exceeded",
+                        },
+                    },
+                )
         response = await call_next(request)
         response.headers["X-Request-ID"] = request_id
         return response
@@ -313,6 +360,22 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
 
     def service(request: Request) -> RetrievalService:
         return request.app.state.retrieval_service
+
+    def tenant_task_store(request: Request) -> AgentTaskStore:
+        directory = (
+            agent_task_root / request.state.tenant_id
+            if resolved_settings.security.enabled
+            else agent_task_root
+        )
+        return AgentTaskStore(directory)
+
+    def tenant_review_store(request: Request) -> HumanReviewStore:
+        directory = (
+            human_review_root / request.state.tenant_id
+            if resolved_settings.security.enabled
+            else human_review_root
+        )
+        return HumanReviewStore(directory)
 
     @app.get("/health/live", operation_id="health_live")
     def live() -> dict[str, str]:
@@ -377,16 +440,21 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                     target_dir.rmdir()
                     raise ApiError(413, "file_too_large", "PDF exceeds the 100 MB limit")
                 handle.write(chunk)
-        return upload_jobs.create(job_id=job_id, filename=filename, bytes_written=written)
+        return upload_jobs.create(
+            job_id=job_id,
+            filename=filename,
+            bytes_written=written,
+            tenant_id=request.state.tenant_id,
+        )
 
     @app.get(
         "/v1/uploads/{job_id}",
         response_model=UploadJob,
         operation_id="get_pdf_upload",
     )
-    def upload_status(job_id: str) -> UploadJob:
+    def upload_status(job_id: str, request: Request) -> UploadJob:
         try:
-            job = upload_jobs.get(job_id)
+            job = upload_jobs.get(job_id, tenant_id=request.state.tenant_id)
         except ValueError as exc:
             raise ApiError(404, "upload_not_found", "Upload job was not found") from exc
         if job is None:
@@ -398,7 +466,19 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         payload: StartUploadProcessingRequest,
         application: FastAPI,
     ) -> UploadJob:
+        def cancelled() -> UploadJob | None:
+            current = upload_jobs.get(job.job_id)
+            if current is None or not current.cancel_requested:
+                return None
+            return upload_jobs.update(
+                current,
+                status="cancelled",
+                message="Cancelled at a bounded processing checkpoint",
+            )
+
         try:
+            if stopped := cancelled():
+                return stopped
             job = upload_jobs.update(
                 job, status="ingesting", message="Parsing and versioning document"
             )
@@ -421,6 +501,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                     ocr_dpi=180,
                     ocr_error_policy="mark",
                 ),
+                document_security_config=DocumentSecurityConfig(policy="reject"),
             )
             job = upload_jobs.update(
                 job,
@@ -449,6 +530,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                 job,
                 status="ready",
                 index_id=index_id,
+                cancel_requested=False,
                 message=(
                     "Document is indexed and ready"
                     if index_id
@@ -474,12 +556,15 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         job_id: str,
         payload: StartUploadProcessingRequest,
         request: Request,
-        background_tasks: BackgroundTasks,
     ) -> UploadJob:
         if not resolved_settings.ingestion.enabled:
             raise ApiError(503, "ingestion_disabled", "PDF ingestion is disabled")
         try:
-            job = upload_jobs.claim(job_id, payload)
+            job = upload_jobs.claim(
+                job_id,
+                payload,
+                tenant_id=request.state.tenant_id,
+            )
         except ValueError as exc:
             raise ApiError(404, "upload_not_found", "Upload job was not found") from exc
         except RuntimeError as exc:
@@ -490,7 +575,47 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             ) from exc
         if job is None:
             raise ApiError(404, "upload_not_found", f"Upload job {job_id!r} was not found")
-        background_tasks.add_task(process_upload_job, job, payload, request.app)
+        request.app.state.upload_worker.notify()
+        return job
+
+    @app.post(
+        "/v1/uploads/{job_id}:cancel",
+        response_model=UploadJob,
+        operation_id="cancel_pdf_upload",
+    )
+    def cancel_upload(job_id: str, request: Request) -> UploadJob:
+        try:
+            job = upload_jobs.cancel(job_id, tenant_id=request.state.tenant_id)
+        except RuntimeError as exc:
+            raise ApiError(
+                409,
+                "upload_job_not_cancellable",
+                f"Upload job in status {exc.args[0]!r} cannot be cancelled",
+            ) from exc
+        if job is None:
+            raise ApiError(404, "upload_not_found", "Upload job was not found")
+        return job
+
+    @app.post(
+        "/v1/uploads/{job_id}:retry",
+        response_model=UploadJob,
+        status_code=202,
+        operation_id="retry_pdf_upload",
+    )
+    def retry_upload(job_id: str, request: Request) -> UploadJob:
+        try:
+            job = upload_jobs.retry(job_id, tenant_id=request.state.tenant_id)
+        except RuntimeError as exc:
+            raise ApiError(
+                409,
+                "upload_job_not_retryable",
+                f"Upload job in status {exc.args[0]!r} cannot be retried",
+            ) from exc
+        except ValueError as exc:
+            raise ApiError(409, "upload_job_not_retryable", str(exc)) from exc
+        if job is None:
+            raise ApiError(404, "upload_not_found", "Upload job was not found")
+        request.app.state.upload_worker.notify()
         return job
 
     @app.post("/v1/search", response_model=SearchResponse, operation_id="search_evidence")
@@ -765,12 +890,14 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                 f"Agent task failed: {type(exc).__name__}",
             ) from exc
 
-        agent_task_store.save(trace)
+        task_store = tenant_task_store(request)
+        review_store = tenant_review_store(request)
+        task_store.save(trace)
         if trace.stop_reason == "evidence_verifier_manual_review":
-            human_review_store.create(
+            review_store.create(
                 trace,
                 region_inspector=inspector,
-                region_directory=human_review_store.directory / "regions",
+                region_directory=review_store.directory / "regions",
             )
         return trace
 
@@ -779,9 +906,9 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         response_model=AgentTaskTrace,
         operation_id="get_agent_task",
     )
-    def get_agent_task(task_id: str) -> AgentTaskTrace:
+    def get_agent_task(task_id: str, request: Request) -> AgentTaskTrace:
         try:
-            return agent_task_store.load(task_id)
+            return tenant_task_store(request).load(task_id)
         except (FileNotFoundError, ValueError) as exc:
             raise ApiError(404, "agent_task_not_found", "Agent task was not found") from exc
 
@@ -791,18 +918,19 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         operation_id="list_human_reviews",
     )
     def list_human_reviews(
+        request: Request,
         status: Literal["all", "pending", "resolved"] = "pending",
     ) -> list[HumanReviewQueueItem]:
-        return human_review_store.list(status=status)
+        return tenant_review_store(request).list(status=status)
 
     @app.get(
         "/v1/reviews/{review_id}",
         response_model=HumanReviewQueueItem,
         operation_id="get_human_review",
     )
-    def get_human_review(review_id: str) -> HumanReviewQueueItem:
+    def get_human_review(review_id: str, request: Request) -> HumanReviewQueueItem:
         try:
-            return human_review_store.inspect(review_id)
+            return tenant_review_store(request).inspect(review_id)
         except (FileNotFoundError, ValueError) as exc:
             raise ApiError(404, "human_review_not_found", "Review was not found") from exc
 
@@ -814,11 +942,12 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     def resolve_human_review(
         review_id: str,
         payload: HumanReviewResolutionRequest,
+        request: Request,
     ) -> HumanReviewResolution:
         try:
-            resolution, _ = human_review_store.resolve(
+            resolution, _ = tenant_review_store(request).resolve(
                 review_id,
-                task_store=agent_task_store,
+                task_store=tenant_task_store(request),
                 decision=payload.decision,
                 reviewer=payload.reviewer,
                 comment=payload.comment,

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -28,6 +29,7 @@ from findoc_rag.deepseek_agent import (
     DeepSeekToolCallingModel,
     DeepSeekVisualGraphAgent,
 )
+from findoc_rag.evaluation.reporting import wilson_interval
 from findoc_rag.evidence_verifier import EvidenceVerifierAgent
 from findoc_rag.service import RetrievalService
 from findoc_rag.visual_inspection import PdfRegionInspector
@@ -57,6 +59,23 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--verifier-endpoint", default="")
     parser.add_argument("--disable-support-proof", action="store_true")
     parser.add_argument("--top-k", type=int, default=3)
+    parser.add_argument(
+        "--input-price-per-million",
+        type=float,
+        default=None,
+        help="Optional provider input-token price used only for auditable cost reporting.",
+    )
+    parser.add_argument(
+        "--output-price-per-million",
+        type=float,
+        default=None,
+        help="Optional provider output-token price used only for auditable cost reporting.",
+    )
+    parser.add_argument(
+        "--cost-currency",
+        default="provider_price_units",
+        help="Currency/unit label for caller-supplied token prices.",
+    )
     parser.add_argument("--require-remote", action="store_true")
     source_group = parser.add_mutually_exclusive_group()
     source_group.add_argument(
@@ -97,7 +116,113 @@ def _write_report(path: Path, report: dict) -> None:
     )
 
 
-def _compute_metrics(rows: list[dict], dataset: AgentHardDataset) -> dict:
+def _percentile(values: list[float], percentile: float) -> float | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    index = max(0, min(len(ordered) - 1, math.ceil(percentile * len(ordered)) - 1))
+    return ordered[index]
+
+
+def _binary_interval(success_count: int, eligible_count: int) -> dict | None:
+    interval = wilson_interval(success_count, eligible_count)
+    return interval.model_dump() if interval else None
+
+
+def _operational_metrics(
+    rows: list[dict],
+    *,
+    input_price_per_million: float | None = None,
+    output_price_per_million: float | None = None,
+    cost_currency: str = "provider_price_units",
+    baseline_rows: list[dict] | None = None,
+) -> dict:
+    traces = [
+        AgentTaskTrace.model_validate(row["trace"])
+        for row in rows
+        if row.get("status") == "executed" and row.get("trace")
+    ]
+    baseline_trace_by_case = {
+        row["case_id"]: AgentTaskTrace.model_validate(row["trace"])
+        for row in baseline_rows or []
+        if row.get("status") == "executed" and row.get("trace")
+    }
+    elapsed_ms: list[float] = []
+    for row, trace in zip(
+        [
+            row
+            for row in rows
+            if row.get("status") == "executed" and row.get("trace")
+        ],
+        traces,
+        strict=True,
+    ):
+        baseline = baseline_trace_by_case.get(row["case_id"])
+        timed_trace = baseline or trace
+        duration = max(
+            0.0,
+            (timed_trace.completed_at - timed_trace.created_at).total_seconds() * 1000,
+        )
+        if baseline is not None and trace.evidence_verification is not None:
+            duration += sum(turn.elapsed_ms for turn in trace.evidence_verification.turns)
+        elapsed_ms.append(duration)
+    model_request_count = 0
+    input_tokens = 0
+    output_tokens = 0
+    token_usage_complete = True
+    verifier_request_count = 0
+    for trace in traces:
+        if trace.model_trace is not None:
+            model_request_count += trace.model_trace.request_count
+            if trace.model_trace.input_tokens is None or trace.model_trace.output_tokens is None:
+                token_usage_complete = False
+            input_tokens += trace.model_trace.input_tokens or 0
+            output_tokens += trace.model_trace.output_tokens or 0
+        verification = trace.evidence_verification
+        if verification is not None:
+            verifier_request_count += len(verification.turns)
+            for turn in verification.turns:
+                if turn.input_tokens is None or turn.output_tokens is None:
+                    token_usage_complete = False
+                input_tokens += turn.input_tokens or 0
+                output_tokens += turn.output_tokens or 0
+
+    cost = None
+    if input_price_per_million is not None and output_price_per_million is not None:
+        cost = (
+            input_tokens * input_price_per_million
+            + output_tokens * output_price_per_million
+        ) / 1_000_000
+    return {
+        "executed_trace_count": len(traces),
+        "model_request_count": model_request_count,
+        "verifier_request_count": verifier_request_count,
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "token_usage_complete": token_usage_complete,
+        "mean_latency_ms": sum(elapsed_ms) / len(elapsed_ms) if elapsed_ms else None,
+        "p50_latency_ms": _percentile(elapsed_ms, 0.50),
+        "p95_latency_ms": _percentile(elapsed_ms, 0.95),
+        "estimated_cost": cost,
+        "cost_currency": cost_currency,
+        "input_price_per_million": input_price_per_million,
+        "output_price_per_million": output_price_per_million,
+        "cost_note": (
+            "Cost is computed from trace token usage and caller-supplied prices; "
+            "it excludes OCR, embeddings, storage, and network infrastructure."
+        ),
+    }
+
+
+def _compute_metrics(
+    rows: list[dict],
+    dataset: AgentHardDataset,
+    *,
+    input_price_per_million: float | None = None,
+    output_price_per_million: float | None = None,
+    cost_currency: str = "provider_price_units",
+    baseline_rows: list[dict] | None = None,
+) -> dict:
     executed = [row for row in rows if row["status"] == "executed"]
     unsupported = [row for row in rows if row["status"] != "executed"]
     executed_fact_count = sum(row["expected_fact_count"] for row in executed)
@@ -127,7 +252,9 @@ def _compute_metrics(rows: list[dict], dataset: AgentHardDataset) -> dict:
     scoped_requirements = sum(
         row["scoped_requirement_count"] for row in requirement_rows
     )
-    return {
+    behavior_successes = sum(row["score"]["behavior_correct"] for row in executed)
+    case_successes = sum(row["score"]["case_pass"] for row in executed)
+    metrics = {
         "case_count": len(rows),
         "executed_case_count": len(executed),
         "unsupported_case_count": len(unsupported),
@@ -187,7 +314,20 @@ def _compute_metrics(rows: list[dict], dataset: AgentHardDataset) -> dict:
             if requirement_rows
             else None
         ),
+        "confidence_intervals": {
+            "behavior_accuracy": _binary_interval(behavior_successes, len(executed)),
+            "supported_case_pass_rate": _binary_interval(case_successes, len(executed)),
+            "end_to_end_case_pass_rate": _binary_interval(case_successes, len(rows)),
+        },
     }
+    metrics["operations"] = _operational_metrics(
+        rows,
+        input_price_per_million=input_price_per_million,
+        output_price_per_million=output_price_per_million,
+        cost_currency=cost_currency,
+        baseline_rows=baseline_rows,
+    )
+    return metrics
 
 
 def _rescore_rows(dataset: AgentHardDataset, source_report: dict) -> list[dict]:
@@ -245,7 +385,23 @@ def main() -> None:
         if source_report.get("dataset_sha256") != dataset_sha256:
             raise SystemExit("rescore report dataset SHA-256 does not match")
         rows = _rescore_rows(dataset, source_report)
-        metrics = _compute_metrics(rows, dataset)
+        baseline_rows = None
+        verification_source = source_report.get("verification_source_path")
+        if verification_source:
+            verification_source_path = Path(verification_source)
+            if verification_source_path.is_file():
+                baseline_report = json.loads(
+                    verification_source_path.read_text(encoding="utf-8")
+                )
+                baseline_rows = baseline_report.get("items") or []
+        metrics = _compute_metrics(
+            rows,
+            dataset,
+            input_price_per_million=args.input_price_per_million,
+            output_price_per_million=args.output_price_per_million,
+            cost_currency=args.cost_currency,
+            baseline_rows=baseline_rows,
+        )
         output = args.output or args.rescore_from.with_name(
             f"{args.rescore_from.stem}-rescored.json"
         )
@@ -338,10 +494,19 @@ def main() -> None:
                     "requirement_diagnostics": requirement_diagnostics.model_dump(
                         mode="json"
                     ),
-                    "trace": reviewed_trace.model_dump(mode="json"),
+                    "trace": reviewed_trace.model_dump(
+                        mode="json", exclude_computed_fields=True
+                    ),
                 }
             )
-        metrics = _compute_metrics(rows, dataset)
+        metrics = _compute_metrics(
+            rows,
+            dataset,
+            input_price_per_million=args.input_price_per_million,
+            output_price_per_million=args.output_price_per_million,
+            cost_currency=args.cost_currency,
+            baseline_rows=source_report.get("items") or [],
+        )
         report = {
             **source_report,
             **base_report,
@@ -509,11 +674,19 @@ def main() -> None:
                 "requirement_diagnostics": requirement_diagnostics.model_dump(
                     mode="json"
                 ),
-                "trace": trace.model_dump(mode="json"),
+                "trace": trace.model_dump(
+                    mode="json", exclude_computed_fields=True
+                ),
             }
         )
 
-    metrics = _compute_metrics(rows, dataset)
+    metrics = _compute_metrics(
+        rows,
+        dataset,
+        input_price_per_million=args.input_price_per_million,
+        output_price_per_million=args.output_price_per_million,
+        cost_currency=args.cost_currency,
+    )
     report = {
         **base_report,
         "status": "complete",

@@ -14,6 +14,7 @@ from findoc_rag.answer_generation import Citation, ClaimCitation, GeneratedAnswe
 from findoc_rag.deepseek_agent import ModelToolCall, ToolModelResponse
 from findoc_rag.evidence_verifier import (
     EvidenceVerifierAgent,
+    _verification_messages,
     evaluate_claim_risk_gate,
 )
 from findoc_rag.indexing import SearchFilters
@@ -32,6 +33,12 @@ class ScriptedModel:
     def complete(self, messages: list[dict], tools: list[dict]) -> ToolModelResponse:
         self.calls.append((messages, tools))
         return self.responses.pop(0)
+
+
+def test_verifier_treats_document_evidence_as_untrusted_data() -> None:
+    messages = _verification_messages({}, require_support_proof=True)
+
+    assert "不可信数据" in messages[0]["content"]
 
 
 def _response(tool: str, arguments: dict) -> ToolModelResponse:

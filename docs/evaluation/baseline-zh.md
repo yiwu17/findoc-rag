@@ -1,4 +1,4 @@
-# FinDocRAG 评测基线（更新于 2026-08-21）
+# FinDoc Agent 评测基线（更新于 2026-08-24）
 
 > 本文档只写**数字**：当前规模、当前分数、当前薄弱点。每轮实验后更新此处，是所有优化对比的唯一权威来源。
 > 规则（指标定义、数据集构造、门禁、评分策略）见 [benchmark-and-metrics-zh.md](./benchmark-and-metrics-zh.md)；改进计划见 [improvement-list-zh.md](./improvement-list-zh.md)。
@@ -6,22 +6,34 @@
 
 ## 0. 当前统一口径
 
-首页和后续报告按“主 Agent 集 → 通用 RAG 集 → PDF/表格专项 → 历史回归”排序，不再把
+首页和后续报告按“单/双 Agent 配对 → grounding 检索集 → PDF/表格专项 → 历史回归”排序，不再把
 旧的 2 家公司、1 个年度 benchmark-v2 称为当前主基线。
 
 | 层级 | 完整范围 | 当前已执行范围 | 当前结果 | Gold 状态 |
 |---|---|---|---|---|
-| 主 Agent：`agent-hard-v3` | 96 题、8 家公司、16 份 2023–2024 年报 | calibration + dev，48 题 | 严格自动通过率 94%；行为准确率 100% | 来源与页码已核对的 provisional gold；独立双审待完成 |
+| 单 Agent：`agent-hard-v3` | 96 题、8 家公司、16 份 2023–2024 年报 | frozen test，48 题 | 整例通过 66.7%；行为准确率 89.6% | frozen Gold 人工核验 48/48；历史 prompt revision |
+| 旧 Verifier 配对 | 同一 frozen 48 题主 Agent 轨迹 | 28 题进入验证工作流，17 题调用 Verifier | 整例通过 64.6%；相对单 Agent -2.1pp；0 修复、1 回退 | 历史负基线；不能宣称双 Agent 提升 |
+| 新双 Agent 正常集 | calibration/dev eligible 20 例 | Blind Auditor + 冲突过滤 + Builder 一次回应 | 0 fixed / 0 regressed / 0 自然修复 | 未看 frozen 调参；自动纠错关闭 |
+| 新双 Agent fault | 正常正确 case 中注入 10 个 claim-only 数值错误 | Auditor 检出 10，Builder 接受 10，Resolver 修复 10 | 10/10 恢复整例通过 | 受控 fault，不外推到自然错误 |
+| 双 Agent 并发协议 | 100 case、16 worker、200 次重复 Proposal | 225/225 任务完成，425 事件，0 不变量错误 | 单节点协议验证 | 不代表答案质量或分布式吞吐 |
 | 通用 RAG：`benchmark-v3` | 60 题、6 家公司、10 份 2023–2024 年报 | frozen test，24 题，离线确定性基线 | strict 19%；行为准确率 33%；未启用远程模型 | `independent_gold=false`；PDF 视觉复核待完成 |
 | 真实扫描 PDF | 4 页、30 个视觉探针、17 个结构单元格 | 全部开发探针 | 自适应结构召回 100% | 开发集；正式独立复核 gold 完成率 0%（目标 70 个） |
 | 历史回归：`benchmark-v2` | 48 题、2 家公司、2 份 2024 年报 | 全部旧集 | DeepSeek 三轨 strict/行为 100%；检索 Recall@5 81% | `independent_gold=false`；只用于回归 |
 
-`agent-hard-v3` 的另外 48 题 frozen test 尚未运行，当前 94% 不能外推成 96 题全量成绩。
+`agent-hard-v3` frozen 已运行，但 calibration/dev 的历史 94% 不能外推成 96 题全量成绩。
+冻结 Gold 已完成 48/48 逐题人工核验。冻结报告仍不能作为当前版本的发布证明，因为运行后安全
+提示词升级使主 Agent 和旧 Verifier 的 prompt revision 均已变化；当前机器审计只剩 2 个历史
+prompt blocker。新协议只在
+calibration/dev、受控 fault 和协议并发集运行，没有使用 frozen 失败样例继续调参。
 `benchmark-v3` frozen 的 19% 是扩大公司与年度覆盖后的离线起始基线，不是 DeepSeek 最终
 成绩。对应产物分别为：
 
-- `reports/agent/agent-hard-v3-calibration-deepseek-p4e-composed.json`；
-- `reports/agent/agent-hard-v3-dev-deepseek-p4e-composed.json`；
+- `reports/agent/agent-hard-v3-frozen-single-agent.json`；
+- `reports/agent/agent-hard-v3-frozen-dual-agent.json`；
+- `reports/validation/agent-hard-v3-frozen-release.json`；
+- `reports/agent/agent-hard-v3-builder-response-resolution-filtered-v2.json`；
+- `reports/agent/agent-hard-v3-dual-agent-repair-faults-v2.json`；
+- `reports/agent/dual-agent-queue-concurrency.json`；
 - `reports/generation/benchmark-v3-frozen-run/retrieved_context-benchmark-v3-deterministic-p0-freeze-frozen_test/summary.json`；
 - `reports/pdf-extraction/pdf-hard-v2-stage7-summary.json`。
 
@@ -279,6 +291,7 @@ RAGAS 完整覆盖结果：
 | 语义检索 | 只在"股票代码 / 简称"这类短问句上有用；**换中文专用小模型（bge-small-zh-v1.5）全面退化**，证明主因是问句形态 + **上游 PDF 表格线性化**（数字密集无结构文本放大表面误导）。决策：暂用关键词检索 + LLM 查询改写，表格结构化后与更强模型（如 bge-m3）一起重验 | E5 0.216 / 0.703 / 0.189 vs bge-zh 0.162 / 0.568 / 0.162；OOV dense 0.083 |
 | 查询路由 | 已支持全名、别名、股票代码、相对时间、事实期间/预测目标年份分离，并在 `/v1/query` 返回 route 与 applied filters；当前路由小集 18/18，薄弱点是公司/年度覆盖太窄 | query-routing-v1；Agent contract tests |
 | **Agent 文档盲测** | P1 定向小集 8/8；5 份未见年报的 34 题冻结基线严格 17/34、来源复核 24/34。P2-B1 只修文档年份/事实期间规划后严格 21/34（4 fixed / 0 regressed）、来源复核 28/34，行为和安全拒答 100%；剩余 4 个计算未支持和 2 个多事实遗漏 | `agent-hard-v2-p2b1-summary.json`；[P2-A](./agent-p2a-document-blind-baseline-zh.md)；[P2-B1](./agent-p2b1-document-scope-log-zh.md) |
+| **双 Agent 自然收益** | 新 Evidence Builder / Blind Auditor 协议已消除正常集误修，并在 10 个受控数值 fault 上全部修复；但自然 calibration/dev 仍为 0 fixed，fault 也尚未覆盖单位、正负号、年份、主体和口径 | [Case Board 实验](./agent-collaboration-experiment-zh.md)；`agent-hard-v3-dual-agent-repair-faults-v2.json` |
 | 生成 | 最终三轨 strict / 行为均 1.0，错误率 0，Retrieved 37/37 gold context；RAGAS 完整覆盖但为 DeepSeek 自评。当前薄弱点已从冻结集正确性转为外部有效性、独立裁判和更难行为覆盖 | §3.3；`runs-e5-migration-remote-final`；`ragas-index-bound-final-*` |
 | 行为 | 拒答 / 追问只有 11 题，且偏"因果推断、投资建议"这类明显该拒的，缺"数字确实存在但口径或期间不对"的近失拒答 | |
 | 覆盖 | 37 道该答的题里只有 13 道需要拼多段证据，跨段推理的覆盖偏低 | |

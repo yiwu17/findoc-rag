@@ -42,6 +42,7 @@ def main() -> None:
     output_names = {
         "calibration": "agent-hard-v3-calibration.json",
         "dev": "agent-hard-v3-dev.json",
+        "frozen_test": "agent-hard-v3-frozen.json",
     }
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for split, output_name in output_names.items():

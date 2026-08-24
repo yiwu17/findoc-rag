@@ -23,7 +23,30 @@ jobs:
           enable-cache: true
       - run: uv sync --extra dev --extra api
       - run: uv run ruff check .
-      - run: uv run pytest -q
+      - run: uv run pytest -q --cov=findoc_rag --cov-report=term-missing --cov-fail-under=70
+
+  optional-runtime-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --extra dev --extra api --extra ocr --extra dense
+      - name: Import advertised optional runtimes
+        run: >-
+          uv run python -c
+          "from importlib.metadata import version;
+          import onnxruntime, rapidocr, sentence_transformers;
+          print(version('onnxruntime'), version('rapidocr'), version('sentence-transformers'))"
+
+  docker-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the shipped demo image
+        run: docker build --tag findoc-rag:ci .
 
   clean-clone-integrity:
     # The README claims a clean clone can verify the frozen benchmark. Prove it on

@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-08-24T05:51:00.139439+00:00",
+  "configuration": {
+    "cases": 100,
+    "workers": 16,
+    "duplicate_proposal_attempts": 200,
+    "lease_seconds": 0.2,
+    "active_worker_heartbeat_extension_seconds": 5.0,
+    "crash_rule": "first attempt when task_id modulo 13 is zero"
+  },
+  "results": {
+    "elapsed_seconds": 17.672,
+    "timed_out": false,
+    "unique_proposal_events": 100,
+    "total_events": 425,
+    "total_tasks": 225,
+    "completed_tasks": 225,
+    "retried_after_lease_turnover": 38,
+    "injected_worker_crashes": 16,
+    "processed_by_role": {
+      "claim_auditor": 100,
+      "evidence_builder": 25,
+      "resolver": 100
+    },
+    "invariant_error_count": 0,
+    "invariant_errors": []
+  },
+  "communication_contract": {
+    "agent_to_agent_direct_messages": 0,
+    "shared_conversation_history": false,
+    "task_payload_keys": [
+      "audit_event_id",
+      "proposal_event_id",
+      "response_event_id"
+    ],
+    "shared_data_plane": "pinned Evidence Index",
+    "coordination_plane": "SQLite WAL Case Board events and leased tasks"
+  }
+}

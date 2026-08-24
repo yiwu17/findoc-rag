@@ -1,0 +1,683 @@
+{
+  "schema_version": "1",
+  "dataset_id": "agent-hard-v3-external-provisional-gold-frozen_test",
+  "dataset_sha256": "b3d6148c0077c5691e03fd38f701d4f3203977034671403848dd119323de4ca6",
+  "gold_creator_ids": [
+    "assistant-source-review"
+  ],
+  "required_independent_reviewers": 1,
+  "items": [
+    {
+      "case_id": "v3_600309_y23_core",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_600309_y23_segments",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_600309_y23_rd",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_600309_y24_core",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_600309_y24_segments",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_600309_trend_core",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_600309_trend_segments",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_600309_calc_polyurethane_share",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_600309_calc_margin_spread",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_600309_verify_divergence",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_600309_future_unavailable",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_600309_ambiguous_scope",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_002352_y23_core",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_002352_y23_businesses",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_002352_y23_audit",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_002352_y24_core",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_002352_y24_network",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_002352_trend_core",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_002352_trend_businesses",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_002352_calc_profit_margin",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_002352_calc_vehicle_rail_ratio",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_002352_verify_summary",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_002352_future_unavailable",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_002352_ambiguous_scope",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_300760_y23_core",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_300760_y23_products",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_300760_y23_rd",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_300760_y24_core",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_300760_y24_products",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_300760_trend_core",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_300760_trend_products",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_300760_calc_ivd_share",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_300760_calc_margin_spread",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_300760_verify_growth",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_300760_future_unavailable",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_300760_ambiguous_scope",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_000063_y23_core",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_000063_y23_markets",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_000063_y23_rd",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_000063_y24_core",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_000063_y24_markets",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_000063_trend_core",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_000063_trend_markets",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_000063_calc_enterprise_share",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_000063_calc_rd_change",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_000063_verify_divergence",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_000063_future_unavailable",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    },
+    {
+      "case_id": "v3_000063_ambiguous_scope",
+      "reviews": [
+        {
+          "reviewer_id": "project-owner-human-review",
+          "verdict": "approve",
+          "query_semantics_verified": true,
+          "evidence_verified": true,
+          "reference_answer_verified": true,
+          "calculation_verified": true,
+          "notes": "Project owner confirmed case-level human verification complete on 2026-08-24."
+        }
+      ]
+    }
+  ]
+}

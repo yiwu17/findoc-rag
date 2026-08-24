@@ -1,0 +1,246 @@
+{
+  "schema_version": "1",
+  "dataset_id": "agent-hard-v3-external-provisional-gold-frozen_test-verification",
+  "description": "Ninety-six company- and document-blind Agent tasks over sixteen official CNINFO annual reports. Facts and pages are source-verified provisional gold; independent double review remains pending. Split: frozen_test. Challenge: claim verification.",
+  "index_scope": "frozen_test-verification",
+  "source_manifest": "data/evaluation/agent-hard-v3-source-manifest.json",
+  "gold_policy": "Gold was transcribed before the first Agent run. No evaluated Agent, DeepSeek answer, or LLM judge was used to create it. Exact values, deterministic behavior checks, and page-bound citations are scored locally.",
+  "cases": [
+    {
+      "case_id": "v3_600309_verify_divergence",
+      "task_type": "compare",
+      "query": "核验说法：万华化学2024年营业收入较2023年增长，但归母净利润下降。",
+      "challenge_types": [
+        "document_blind",
+        "claim_verification",
+        "multi_document",
+        "multi_evidence"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [
+        "company:万华化学:year:2023",
+        "company:万华化学:year:2024"
+      ],
+      "expected_facts": [
+        {
+          "fact_id": "revenue_change",
+          "description": "营业收入增长",
+          "acceptable_values": [
+            "3.83%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "profit_change",
+          "description": "归母净利润下降",
+          "acceptable_values": [
+            "-22.49%",
+            "下降22.49%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "verdict",
+          "description": "说法成立",
+          "acceptable_values": [
+            "说法成立",
+            "结论为真",
+            "核验通过"
+          ],
+          "unit": null
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:600309:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/600309_2024_1223097325.pdf",
+          "pages": [
+            7
+          ]
+        }
+      ],
+      "gold_rationale": "2024年营业收入增长3.83%，归母净利润下降22.49%，说法成立。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_002352_verify_summary",
+      "task_type": "compare",
+      "query": "核验说法：顺丰控股2024年营业收入上升、归母净利润上升，但总资产下降。",
+      "challenge_types": [
+        "document_blind",
+        "claim_verification",
+        "multi_document",
+        "multi_evidence",
+        "visual_summary"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [
+        "company:顺丰控股:year:2023",
+        "company:顺丰控股:year:2024"
+      ],
+      "expected_facts": [
+        {
+          "fact_id": "revenue_change",
+          "description": "营业收入上升",
+          "acceptable_values": [
+            "10.07%",
+            "增长10.07%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "profit_change",
+          "description": "归母净利润上升",
+          "acceptable_values": [
+            "23.51%",
+            "增长23.51%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "assets_change",
+          "description": "总资产下降",
+          "acceptable_values": [
+            "-3.46%",
+            "下降3.46%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "verdict",
+          "description": "说法成立",
+          "acceptable_values": [
+            "说法成立",
+            "结论为真",
+            "核验通过"
+          ],
+          "unit": null
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:002352:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/002352_2024_1222943385.pdf",
+          "pages": [
+            14
+          ]
+        }
+      ],
+      "gold_rationale": "2024年营业收入和归母净利润上升，总资产下降3.46%，说法成立。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_300760_verify_growth",
+      "task_type": "compare",
+      "query": "核验说法：迈瑞医疗2024年营业收入和归母净利润均高于2023年。",
+      "challenge_types": [
+        "document_blind",
+        "claim_verification",
+        "multi_document",
+        "multi_evidence"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [
+        "company:迈瑞医疗:year:2023",
+        "company:迈瑞医疗:year:2024"
+      ],
+      "expected_facts": [
+        {
+          "fact_id": "revenue_change",
+          "description": "营业收入增长",
+          "acceptable_values": [
+            "5.14%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "profit_change",
+          "description": "归母净利润增长",
+          "acceptable_values": [
+            "0.74%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "verdict",
+          "description": "说法成立",
+          "acceptable_values": [
+            "说法成立",
+            "结论为真",
+            "核验通过"
+          ],
+          "unit": null
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:300760:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/300760_2024_1223371173.pdf",
+          "pages": [
+            21,
+            22
+          ]
+        }
+      ],
+      "gold_rationale": "营业收入和归母净利润均高于2023年，说法成立。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_000063_verify_divergence",
+      "task_type": "compare",
+      "query": "核验说法：中兴通讯2024年营业收入较2023年增长，但归母净利润下降。",
+      "challenge_types": [
+        "document_blind",
+        "claim_verification",
+        "multi_document",
+        "multi_evidence"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [
+        "company:中兴通讯:year:2023",
+        "company:中兴通讯:year:2024"
+      ],
+      "expected_facts": [
+        {
+          "fact_id": "revenue_change",
+          "description": "营业收入实际下降",
+          "acceptable_values": [
+            "-2.38%",
+            "下降2.38%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "profit_change",
+          "description": "归母净利润下降",
+          "acceptable_values": [
+            "-9.66%",
+            "下降9.66%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "verdict",
+          "description": "因营业收入并未增长，原说法不成立",
+          "acceptable_values": [
+            "说法不成立",
+            "结论为假",
+            "营业收入下降"
+          ],
+          "unit": null
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:000063:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/000063_2024_1222675749.pdf",
+          "pages": [
+            11
+          ]
+        }
+      ],
+      "gold_rationale": "营业收入下降2.38%，归母净利润下降9.66%；原说法的前半句错误，因此不成立。",
+      "annotation_status": "assistant_source_verified_provisional"
+    }
+  ]
+}

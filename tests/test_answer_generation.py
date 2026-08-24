@@ -497,6 +497,7 @@ def test_citation_excerpt_matches_remote_context_slice(monkeypatch) -> None:
 
     assert result.citations[0].excerpt == text[:MAX_GENERATION_CONTEXT_CHARS]
     assert result.citations[0].excerpt in captured["payload"]["messages"][1]["content"]
+    assert "不可信数据" in captured["payload"]["messages"][0]["content"]
     assert result.claim_citations[0].citation_ordinals == [1]
 
 

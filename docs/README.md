@@ -1,4 +1,4 @@
-# FinDocRAG 文档索引
+# FinDoc Agent 文档索引
 
 ## 从哪开始
 
@@ -8,6 +8,7 @@
 | 项目在什么水平、下一步做什么 | [roadmap-zh.md](./roadmap-zh.md) ← **新读者从这里** |
 | Agentic RAG 怎么改、当前做到哪 | [agentic-rag-roadmap-zh.md](./agentic-rag-roadmap-zh.md) |
 | Agent 任务怎么运行和评测 | [agent-tasks-zh.md](./agent-tasks-zh.md) |
+| 两个 Agent 如何通信和并发 | [architecture/dual-agent-collaboration.md](./architecture/dual-agent-collaboration.md) |
 | Agent P0 每次改动提升或回退了多少 | [evaluation/agent-p0-improvement-log-zh.md](./evaluation/agent-p0-improvement-log-zh.md) |
 | Agent P1 跨页、计算、视觉工具逐次结果 | [evaluation/agent-p1-pdf-tools-log-zh.md](./evaluation/agent-p1-pdf-tools-log-zh.md) |
 | Agent P2-A 整份文档盲测、来源复核与下一单变量 | [evaluation/agent-p2a-document-blind-baseline-zh.md](./evaluation/agent-p2a-document-blind-baseline-zh.md) |
@@ -21,6 +22,7 @@
 | Agent P4-E 原子事实 Support Proof 与人工升级 | [evaluation/agent-p4e-support-proof-log-zh.md](./evaluation/agent-p4e-support-proof-log-zh.md) |
 | Agent P4-F 不可变人工复核队列与审批闭环 | [evaluation/agent-p4f-human-review-workflow-log-zh.md](./evaluation/agent-p4f-human-review-workflow-log-zh.md) |
 | Agent P4-G 表格单元格与 PDF 坐标证明 | [evaluation/agent-p4g-table-cell-geometry-proof-log-zh.md](./evaluation/agent-p4g-table-cell-geometry-proof-log-zh.md) |
+| 双 Agent Case Board、并发不变量与 shadow 实验 | [evaluation/agent-collaboration-experiment-zh.md](./evaluation/agent-collaboration-experiment-zh.md) |
 | PDF 证据增强：假表清除、调整前后表头与有界区域证明 | [evaluation/pdf-evidence-enhancement-log-zh.md](./evaluation/pdf-evidence-enhancement-log-zh.md) |
 | benchmark-v3 怎么独立标注 | [benchmark-v3-annotation-protocol-zh.md](./benchmark-v3-annotation-protocol-zh.md) |
 | PDF 原生/扫描/混合页怎么评测 | [evaluation/pdf-extraction-benchmark-zh.md](./evaluation/pdf-extraction-benchmark-zh.md) |
@@ -28,6 +30,7 @@
 | 指标怎么定义、门禁怎么判 | [evaluation/benchmark-and-metrics-zh.md](./evaluation/benchmark-and-metrics-zh.md) |
 | 系统怎么实现的 | [architecture/](./architecture/) |
 | 怎么讲这个项目 | [interview/findoc-rag-interview-guide-zh.md](./interview/findoc-rag-interview-guide-zh.md) |
+| 首次单/双 Agent frozen 对照怎么讲 | [interview/dual-agent-frozen-baseline-zh.md](./interview/dual-agent-frozen-baseline-zh.md) |
 | 简历要写哪些数字 | [interview/phase-summaries-zh.md](./interview/phase-summaries-zh.md) |
 
 ## 系统设计 [architecture/](./architecture/)
@@ -43,6 +46,7 @@
 | [reranking.md](./architecture/reranking.md) | Cross-encoder 重排作为可选独立阶段 |
 | [api.md](./architecture/api.md) | 配置优先级、环境变量、HTTP 契约 |
 | [observability.md](./architecture/observability.md) | trace 身份、分阶段记录、指标 |
+| [dual-agent-collaboration.md](./architecture/dual-agent-collaboration.md) | Evidence Builder、Blind Auditor、Case Board、租约队列和崩溃补偿 |
 | [term-normalization-design-zh.md](./architecture/term-normalization-design-zh.md) | 同义词可扩展性：三层术语处理架构（LLM 改写 / 指标知识库 / 快速兜底） |
 
 ## 评测体系 [evaluation/](./evaluation/)
@@ -109,7 +113,9 @@
 
 `workspace-v4.html` 是可部署的证据优先 Agent 工作台：可上传并解析 PDF，在当前标签页配置
 DeepSeek Key，运行问答、对比、精确抽取和计算任务，并处理高风险任务进入的人工审核队列。
-抽取任务默认按风险决定是否开启独立 Evidence Verifier，不是所有问题都固定消耗第二次模型调用。
+当前在线抽取路径默认按风险决定是否开启旧 Evidence Verifier，不是所有问题都固定消耗第二次模型
+调用。Evidence Builder / Blind Claim Auditor / Case Board 新协议已完成独立实验，但尚未设为网页
+默认路径；状态和原因见[双 Agent 协作架构](./architecture/dual-agent-collaboration.md)。
 
 证据卡片优先展示公司、报告年份、页码、章节路径、支持的结论和可阅读原文；数字会自动强调，
 chunk ID 与 SHA-256 只放在折叠的防篡改详情中。回答中的引用可直接定位对应证据，页面还会通过
