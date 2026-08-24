@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
-from threading import RLock
+from threading import Event, RLock, Thread
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -13,7 +14,14 @@ from pydantic import BaseModel, ConfigDict, Field
 from findoc_rag.io import write_text_lf
 
 UploadStatus = Literal[
-    "uploaded", "validating", "ingesting", "indexing", "ready", "failed"
+    "uploaded",
+    "queued",
+    "validating",
+    "ingesting",
+    "indexing",
+    "ready",
+    "failed",
+    "cancelled",
 ]
 
 
@@ -29,6 +37,9 @@ class UploadJob(BaseModel):
     created_at: datetime
     updated_at: datetime
     error_code: str | None = None
+    tenant_id: str = Field(default="local", pattern=r"^[A-Za-z0-9._-]{1,64}$")
+    attempt_count: int = Field(default=0, ge=0)
+    cancel_requested: bool = False
 
 
 class StartUploadProcessingRequest(BaseModel):
@@ -54,7 +65,14 @@ class UploadJobStore:
             raise ValueError("Upload job path escapes its root")
         return directory
 
-    def create(self, *, job_id: str, filename: str, bytes_written: int) -> UploadJob:
+    def create(
+        self,
+        *,
+        job_id: str,
+        filename: str,
+        bytes_written: int,
+        tenant_id: str = "local",
+    ) -> UploadJob:
         now = datetime.now(UTC)
         job = UploadJob(
             job_id=job_id,
@@ -64,31 +82,40 @@ class UploadJobStore:
             message="Upload received; processing requires an explicit start request",
             created_at=now,
             updated_at=now,
+            tenant_id=tenant_id,
         )
         self.write(job)
         return job
 
-    def get(self, job_id: str) -> UploadJob | None:
-        path = self.job_directory(job_id) / "job.json"
-        if not path.is_file():
-            return None
-        return UploadJob.model_validate_json(path.read_text(encoding="utf-8"))
+    def get(self, job_id: str, *, tenant_id: str | None = None) -> UploadJob | None:
+        with self._lock:
+            path = self.job_directory(job_id) / "job.json"
+            if not path.is_file():
+                return None
+            job = UploadJob.model_validate_json(path.read_text(encoding="utf-8"))
+            if tenant_id is not None and job.tenant_id != tenant_id:
+                return None
+            return job
 
     def claim(
-        self, job_id: str, request: StartUploadProcessingRequest
+        self,
+        job_id: str,
+        request: StartUploadProcessingRequest,
+        *,
+        tenant_id: str | None = None,
     ) -> UploadJob | None:
-        """Atomically move an uploaded job into the processing state."""
+        """Atomically enqueue an uploaded job and persist its request."""
         with self._lock:
-            job = self.get(job_id)
+            job = self.get(job_id, tenant_id=tenant_id)
             if job is None:
                 return None
             if job.status != "uploaded":
                 raise RuntimeError(job.status)
             updated = job.model_copy(
                 update={
-                    "status": "validating",
+                    "status": "queued",
                     "document_key": request.document_key,
-                    "message": "Validating PDF and quality gates",
+                    "message": "Queued for durable background processing",
                     "updated_at": datetime.now(UTC),
                 }
             )
@@ -96,21 +123,89 @@ class UploadJobStore:
             self.write(updated)
             return updated
 
+    def recover_interrupted_jobs(self) -> int:
+        """Requeue leased work after restart; completed and cancelled work stays terminal."""
+        with self._lock:
+            recovered = 0
+            for path in self.root.glob("*/job.json"):
+                job = UploadJob.model_validate_json(path.read_text(encoding="utf-8"))
+                if job.status not in {"validating", "ingesting", "indexing"}:
+                    continue
+                self.update(
+                    job,
+                    status="queued",
+                    error_code=None,
+                    message="Recovered after service restart and returned to the queue",
+                )
+                recovered += 1
+            return recovered
+
     def fail_interrupted_jobs(self) -> int:
-        """Make a restart visible instead of leaving jobs indefinitely in flight."""
-        failed = 0
-        for path in self.root.glob("*/job.json"):
-            job = UploadJob.model_validate_json(path.read_text(encoding="utf-8"))
-            if job.status not in {"validating", "ingesting", "indexing"}:
-                continue
-            self.update(
+        """Backward-compatible alias; interrupted jobs are now recovered, not discarded."""
+        return self.recover_interrupted_jobs()
+
+    def list(self, *, tenant_id: str | None = None) -> list[UploadJob]:
+        with self._lock:
+            jobs = [
+                UploadJob.model_validate_json(path.read_text(encoding="utf-8"))
+                for path in self.root.glob("*/job.json")
+            ]
+            if tenant_id is not None:
+                jobs = [job for job in jobs if job.tenant_id == tenant_id]
+            return sorted(jobs, key=lambda job: (job.created_at, job.job_id))
+
+    def acquire_next(self) -> UploadJob | None:
+        """Lease the oldest queued job to the single local worker."""
+        with self._lock:
+            queued = [job for job in self.list() if job.status == "queued"]
+            if not queued:
+                return None
+            job = queued[0]
+            return self.update(
                 job,
-                status="failed",
-                error_code="process_restarted",
-                message="Processing was interrupted by a service restart; upload again to retry",
+                status="validating",
+                attempt_count=job.attempt_count + 1,
+                cancel_requested=False,
+                error_code=None,
+                message="Validating PDF and quality gates",
             )
-            failed += 1
-        return failed
+
+    def cancel(self, job_id: str, *, tenant_id: str | None = None) -> UploadJob | None:
+        with self._lock:
+            job = self.get(job_id, tenant_id=tenant_id)
+            if job is None:
+                return None
+            if job.status in {"ready", "failed", "cancelled"}:
+                raise RuntimeError(job.status)
+            if job.status in {"uploaded", "queued"}:
+                return self.update(
+                    job,
+                    status="cancelled",
+                    cancel_requested=True,
+                    message="Cancelled before processing started",
+                )
+            return self.update(
+                job,
+                cancel_requested=True,
+                message="Cancellation requested; current bounded stage will finish first",
+            )
+
+    def retry(self, job_id: str, *, tenant_id: str | None = None) -> UploadJob | None:
+        with self._lock:
+            job = self.get(job_id, tenant_id=tenant_id)
+            if job is None:
+                return None
+            if job.status not in {"failed", "cancelled"}:
+                raise RuntimeError(job.status)
+            if not (self.job_directory(job_id) / "processing-request.json").is_file():
+                raise ValueError("Processing request is missing")
+            return self.update(
+                job,
+                status="queued",
+                cancel_requested=False,
+                error_code=None,
+                message="Queued for retry",
+            )
 
     def write(self, job: UploadJob) -> None:
         directory = self.job_directory(job.job_id)
@@ -137,11 +232,75 @@ class UploadJobStore:
     def write_request(
         self, job: UploadJob, request: StartUploadProcessingRequest
     ) -> None:
-        path = self.job_directory(job.job_id) / "processing-request.json"
-        temporary = path.with_suffix(".json.part")
-        write_text_lf(
-            temporary,
-            json.dumps(request.model_dump(mode="json"), ensure_ascii=False, indent=2)
-            + "\n",
-        )
-        temporary.replace(path)
+        with self._lock:
+            path = self.job_directory(job.job_id) / "processing-request.json"
+            temporary = path.with_suffix(".json.part")
+            write_text_lf(
+                temporary,
+                json.dumps(request.model_dump(mode="json"), ensure_ascii=False, indent=2)
+                + "\n",
+            )
+            temporary.replace(path)
+
+    def read_request(self, job: UploadJob) -> StartUploadProcessingRequest:
+        with self._lock:
+            path = self.job_directory(job.job_id) / "processing-request.json"
+            return StartUploadProcessingRequest.model_validate_json(
+                path.read_text(encoding="utf-8")
+            )
+
+
+UploadHandler = Callable[[UploadJob, StartUploadProcessingRequest], None]
+
+
+class PersistentUploadWorker:
+    """One bounded worker over the file-backed queue; restart recovery is deterministic."""
+
+    def __init__(
+        self,
+        store: UploadJobStore,
+        handler: UploadHandler,
+        *,
+        poll_interval_seconds: float = 0.25,
+    ) -> None:
+        self.store = store
+        self.handler = handler
+        self.poll_interval_seconds = poll_interval_seconds
+        self._wake = Event()
+        self._stop = Event()
+        self._thread: Thread | None = None
+
+    def start(self) -> None:
+        if self._thread is not None and self._thread.is_alive():
+            return
+        self._stop.clear()
+        self._thread = Thread(target=self._run, name="findoc-upload-worker", daemon=True)
+        self._thread.start()
+
+    def notify(self) -> None:
+        self._wake.set()
+
+    def stop(self, *, timeout: float = 5.0) -> None:
+        self._stop.set()
+        self._wake.set()
+        if self._thread is not None:
+            self._thread.join(timeout=timeout)
+
+    def _run(self) -> None:
+        while not self._stop.is_set():
+            job = self.store.acquire_next()
+            if job is None:
+                self._wake.wait(self.poll_interval_seconds)
+                self._wake.clear()
+                continue
+            try:
+                self.handler(job, self.store.read_request(job))
+            except Exception as exc:  # noqa: BLE001  # pragma: no cover
+                current = self.store.get(job.job_id)
+                if current is not None and current.status not in {"ready", "cancelled"}:
+                    self.store.update(
+                        current,
+                        status="failed",
+                        error_code=type(exc).__name__,
+                        message=str(exc),
+                    )

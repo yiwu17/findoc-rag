@@ -34,10 +34,11 @@ from findoc_rag.deepseek_agent import (
     _repair_submitted_fact_scope_labels,
     _submit_extraction_tool,
 )
+from findoc_rag.document_security import UNTRUSTED_EVIDENCE_INSTRUCTION
 
-VERIFIER_PROMPT_REVISION = "evidence-verifier-p4e-bounded-proof-context-v11"
+VERIFIER_PROMPT_REVISION = "evidence-verifier-p4f-untrusted-evidence-v12"
 VERIFIER_ABLATION_PROMPT_REVISION = (
-    "evidence-verifier-p4e-support-proof-off-v9"
+    "evidence-verifier-p4f-support-proof-off-untrusted-v10"
 )
 CLAIM_RISK_GATE_REVISION = "claim-risk-gate-p4d-contract-completeness-v5"
 MAX_VERIFIER_EVIDENCE_ITEMS = 12
@@ -344,6 +345,7 @@ def _verification_messages(
                 "incomplete，不能因为句子整体相关而通过。"
                 f"{proof_instruction}"
                 "只提交结构化工具结果，不输出思维过程。"
+                + UNTRUSTED_EVIDENCE_INSTRUCTION
             ),
         },
         {
@@ -362,6 +364,7 @@ def _repair_messages(payload: dict, findings: list[EvidenceVerificationFinding])
                 "审计 finding 修复一次：覆盖全部 requirement；每个事实绑定直接支持它的"
                 "evidence chunk；保留主体、期间、口径和单位。若证据不足则提交 abstain。"
                 "不要讨论审计过程，只调用 submit_extraction。"
+                + UNTRUSTED_EVIDENCE_INSTRUCTION
             ),
         },
         {
@@ -393,6 +396,7 @@ def _support_proof_challenge_messages(payload: dict) -> list[dict]:
                 "主体、关系和数值仍必须由 quote 绑定，不得用 context 中其他行或指标替代。"
                 "只有 quote 与其表头上下文直接蕴含 claim 时才提交 supported_requirement_ids。"
                 "只提交结构化工具结果，不输出思维过程。"
+                + UNTRUSTED_EVIDENCE_INSTRUCTION
             ),
         },
         {

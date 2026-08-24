@@ -1,0 +1,475 @@
+{
+  "schema_version": "1",
+  "dataset_id": "agent-hard-v3-external-provisional-gold-frozen_test-calculate",
+  "description": "Ninety-six company- and document-blind Agent tasks over sixteen official CNINFO annual reports. Facts and pages are source-verified provisional gold; independent double review remains pending. Split: frozen_test. Task type: calculate.",
+  "index_scope": "frozen_test-calculate",
+  "source_manifest": "data/evaluation/agent-hard-v3-source-manifest.json",
+  "gold_policy": "Gold was transcribed before the first Agent run. No evaluated Agent, DeepSeek answer, or LLM judge was used to create it. Exact values, deterministic behavior checks, and page-bound citations are scored locally.",
+  "cases": [
+    {
+      "case_id": "v3_600309_calc_polyurethane_share",
+      "task_type": "calculate",
+      "query": "计算万华化学2024年聚氨酯业务收入占营业收入的比例，保留两位小数。",
+      "challenge_types": [
+        "document_blind",
+        "multi_document",
+        "derived_metric",
+        "calculator_required",
+        "segment_table"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "poly_revenue",
+          "description": "聚氨酯收入",
+          "acceptable_values": [
+            "75844150078.36"
+          ],
+          "unit": "元"
+        },
+        {
+          "fact_id": "total_revenue",
+          "description": "营业收入",
+          "acceptable_values": [
+            "182069119160.94"
+          ],
+          "unit": "元"
+        },
+        {
+          "fact_id": "share",
+          "description": "聚氨酯收入占比",
+          "acceptable_values": [
+            "41.66%"
+          ],
+          "unit": "%"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:600309:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/600309_2024_1223097325.pdf",
+          "pages": [
+            7,
+            17
+          ]
+        }
+      ],
+      "gold_rationale": "75844150078.36/182069119160.94=41.6568%，保留两位小数为41.66%。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_600309_calc_margin_spread",
+      "task_type": "calculate",
+      "query": "计算万华化学2024年聚氨酯业务与石化业务毛利率的差值，并与2023年的差值比较。",
+      "challenge_types": [
+        "document_blind",
+        "multi_document",
+        "derived_metric",
+        "calculator_required",
+        "segment_table"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "spread_2023",
+          "description": "2023年聚氨酯与石化毛利率差",
+          "acceptable_values": [
+            "24.18个百分点"
+          ],
+          "unit": "百分点"
+        },
+        {
+          "fact_id": "spread_2024",
+          "description": "2024年聚氨酯与石化毛利率差",
+          "acceptable_values": [
+            "22.63个百分点"
+          ],
+          "unit": "百分点"
+        },
+        {
+          "fact_id": "change",
+          "description": "差值收窄",
+          "acceptable_values": [
+            "收窄1.55个百分点",
+            "缩小1.55个百分点"
+          ],
+          "unit": "百分点"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:600309:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/600309_2023_1219331064.pdf",
+          "pages": [
+            16,
+            17
+          ]
+        },
+        {
+          "document_key": "cninfo:600309:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/600309_2024_1223097325.pdf",
+          "pages": [
+            17,
+            18
+          ]
+        }
+      ],
+      "gold_rationale": "2023年差值27.69%-3.51%=24.18个百分点；2024年为22.63个百分点，收窄1.55个百分点。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_002352_calc_profit_margin",
+      "task_type": "calculate",
+      "query": "计算顺丰控股2023年和2024年的归母净利率，并给出变化百分点。",
+      "challenge_types": [
+        "document_blind",
+        "multi_document",
+        "derived_metric",
+        "calculator_required"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "margin_2023",
+          "description": "2023年归母净利率",
+          "acceptable_values": [
+            "3.19%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "margin_2024",
+          "description": "2024年归母净利率",
+          "acceptable_values": [
+            "3.58%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "change",
+          "description": "归母净利率变化",
+          "acceptable_values": [
+            "0.39个百分点"
+          ],
+          "unit": "百分点"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:002352:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/002352_2023_1219410699.pdf",
+          "pages": [
+            14
+          ]
+        },
+        {
+          "document_key": "cninfo:002352:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/002352_2024_1222943385.pdf",
+          "pages": [
+            14,
+            15
+          ]
+        }
+      ],
+      "gold_rationale": "8234493/258409403=3.19%；10170427/284420059=3.58%，提高0.39个百分点。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_002352_calc_vehicle_rail_ratio",
+      "task_type": "calculate",
+      "query": "根据顺丰控股2024年运力信息图披露的下限，计算全球运营管理干支线货车数量与铁路普列线路数量之比的下限，保留两位小数并保留大于号。",
+      "challenge_types": [
+        "document_blind",
+        "multi_document",
+        "derived_metric",
+        "calculator_required",
+        "visual_summary"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "trucks",
+          "description": "全球运营管理干支线货车",
+          "acceptable_values": [
+            "超过100000",
+            ">100000",
+            "大于100000"
+          ],
+          "unit": "辆"
+        },
+        {
+          "fact_id": "rail",
+          "description": "铁路普列线路",
+          "acceptable_values": [
+            "240"
+          ],
+          "unit": "条"
+        },
+        {
+          "fact_id": "ratio",
+          "description": "货车数量与铁路普列线路数之比的下限",
+          "acceptable_values": [
+            ">416.67",
+            "大于416.67",
+            "超过416.67"
+          ],
+          "unit": null
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:002352:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/002352_2024_1222943385.pdf",
+          "pages": [
+            33
+          ]
+        }
+      ],
+      "gold_rationale": "信息图披露货车数>100000辆，因此比值>100000/240=416.6667，保留两位小数仍应写作>416.67辆/条。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_300760_calc_ivd_share",
+      "task_type": "calculate",
+      "query": "计算迈瑞医疗2024年体外诊断产品收入占营业收入的比例，保留两位小数。",
+      "challenge_types": [
+        "document_blind",
+        "multi_document",
+        "derived_metric",
+        "calculator_required",
+        "segment_table"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "ivd_revenue",
+          "description": "体外诊断收入",
+          "acceptable_values": [
+            "13764979775"
+          ],
+          "unit": "元"
+        },
+        {
+          "fact_id": "total_revenue",
+          "description": "营业收入",
+          "acceptable_values": [
+            "36725749548"
+          ],
+          "unit": "元"
+        },
+        {
+          "fact_id": "share",
+          "description": "体外诊断收入占比",
+          "acceptable_values": [
+            "37.48%"
+          ],
+          "unit": "%"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:300760:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/300760_2024_1223371173.pdf",
+          "pages": [
+            21,
+            80
+          ]
+        }
+      ],
+      "gold_rationale": "13764979775/36725749548=37.4805%，保留两位小数为37.48%。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_300760_calc_margin_spread",
+      "task_type": "calculate",
+      "query": "按迈瑞医疗2024年年报追溯调整后的可比口径，计算2024年三大产品线最高与最低毛利率之差，并与2023年的差值比较。",
+      "challenge_types": [
+        "document_blind",
+        "multi_document",
+        "derived_metric",
+        "calculator_required",
+        "segment_table"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "spread_2023",
+          "description": "可比口径2023年三大产品线最高最低毛利率差",
+          "acceptable_values": [
+            "3.64个百分点"
+          ],
+          "unit": "百分点"
+        },
+        {
+          "fact_id": "spread_2024",
+          "description": "2024年三大产品线最高最低毛利率差",
+          "acceptable_values": [
+            "4.84个百分点"
+          ],
+          "unit": "百分点"
+        },
+        {
+          "fact_id": "change",
+          "description": "毛利率差扩大",
+          "acceptable_values": [
+            "扩大1.20个百分点",
+            "扩大1.2个百分点"
+          ],
+          "unit": "百分点"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:300760:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/300760_2024_1223371173.pdf",
+          "pages": [
+            81
+          ]
+        }
+      ],
+      "gold_rationale": "可比2023年最高66.86%、最低63.22%，差3.64个百分点；2024年差4.84个百分点，扩大1.20个百分点。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_000063_calc_enterprise_share",
+      "task_type": "calculate",
+      "query": "计算中兴通讯2024年政企业务收入占营业收入的比例，保留两位小数。",
+      "challenge_types": [
+        "document_blind",
+        "multi_document",
+        "derived_metric",
+        "calculator_required",
+        "segment_table"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "enterprise_revenue",
+          "description": "政企业务收入",
+          "acceptable_values": [
+            "18566.0",
+            "18566"
+          ],
+          "unit": "百万元"
+        },
+        {
+          "fact_id": "total_revenue",
+          "description": "营业收入",
+          "acceptable_values": [
+            "121298.8"
+          ],
+          "unit": "百万元"
+        },
+        {
+          "fact_id": "share",
+          "description": "政企业务收入占比",
+          "acceptable_values": [
+            "15.31%"
+          ],
+          "unit": "%"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:000063:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/000063_2024_1222675749.pdf",
+          "pages": [
+            26
+          ]
+        }
+      ],
+      "gold_rationale": "18566.0/121298.8=15.3060%，保留两位小数为15.31%。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_000063_calc_rd_change",
+      "task_type": "calculate",
+      "query": "计算中兴通讯2024年研发投入相对2023年的增长率，并比较研发投入强度变化。",
+      "challenge_types": [
+        "document_blind",
+        "multi_document",
+        "derived_metric",
+        "calculator_required"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "rd_2023",
+          "description": "2023年研发投入",
+          "acceptable_values": [
+            "26783.3"
+          ],
+          "unit": "百万元"
+        },
+        {
+          "fact_id": "rd_2024",
+          "description": "2024年研发投入",
+          "acceptable_values": [
+            "25508.9"
+          ],
+          "unit": "百万元"
+        },
+        {
+          "fact_id": "rd_change",
+          "description": "研发投入变化率",
+          "acceptable_values": [
+            "-4.76%",
+            "下降4.76%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "intensity_2023",
+          "description": "2023年研发投入强度",
+          "acceptable_values": [
+            "21.56%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "intensity_2024",
+          "description": "2024年研发投入强度",
+          "acceptable_values": [
+            "21.03%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "intensity_change",
+          "description": "研发投入强度下降",
+          "acceptable_values": [
+            "下降0.53个百分点",
+            "减少0.53个百分点"
+          ],
+          "unit": "百分点"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:000063:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/000063_2023_1219266488.pdf",
+          "pages": [
+            30
+          ]
+        },
+        {
+          "document_key": "cninfo:000063:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/000063_2024_1222675749.pdf",
+          "pages": [
+            31
+          ]
+        }
+      ],
+      "gold_rationale": "(25508.9-26783.3)/26783.3=-4.7582%，研发投入强度由21.56%降至21.03%。",
+      "annotation_status": "assistant_source_verified_provisional"
+    }
+  ]
+}

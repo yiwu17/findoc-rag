@@ -1,0 +1,964 @@
+{
+  "schema_version": "1",
+  "experiment": "dual_agent_claim_fault_repair",
+  "evaluated_at": "2026-08-24T05:32:43.755795+00:00",
+  "scope": "calibration_and_dev_only_frozen_test_untouched",
+  "resumed_from": "D:/202607/raglab/reports/agent/agent-hard-v3-dual-agent-repair-faults.json",
+  "fault_policy": "Mutate only the Builder claim after the stored blind Auditor turn; never expose gold values to either model.",
+  "auditor_report_path": "D:/202607/raglab/reports/agent/agent-hard-v3-independent-auditor-shadow-filtered-v4.json",
+  "provider": {
+    "name": "deepseek",
+    "model": "deepseek-v4-flash",
+    "endpoint": "https://api.deepseek.com/chat/completions",
+    "credential_policy": "same_model_client_configuration_as_agent_1"
+  },
+  "runs": [
+    {
+      "split": "calibration",
+      "index_id": "b1879a69987a53b283dc",
+      "metrics": {
+        "fault_case_count": 5,
+        "fault_detection_rate": 1.0,
+        "builder_response_model_call_count": 5,
+        "new_model_call_count": 4,
+        "response_decisions": {
+          "accept_correction": 5
+        },
+        "resolution_statuses": {
+          "corrected_by_auditor": 5
+        },
+        "repair_applied_count": 5,
+        "repair_applied_rate": 1.0,
+        "case_repair_count": 5,
+        "case_repair_rate": 1.0,
+        "input_tokens": 12595,
+        "output_tokens": 1246,
+        "mean_model_latency_ms": 2296.542280027643
+      },
+      "items": [
+        {
+          "case_id": "v3_601398_y23_asset_quality",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "工商银行2023年不良贷款率为1.36%（同比下降2BP至1.36%）。",
+          "faulty_claim": "工商银行2023年不良贷款率为2.36%（同比下降3BP至2.36%）。",
+          "auditor_claim": "1.36%",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": {
+            "claim_id": "a9d9de68ecb44adeb0d98b6bc8599b98:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "decision": "accept_correction",
+            "revised_claim": null,
+            "evidence": [
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "e310e8a55ff8:c17:851fa19578a75986",
+                "content_sha256": "4caac20f71bf2d89dedbe6fed777e17dbd2b7745c02be41e45dd986dc50ad2e8",
+                "page_start": 16,
+                "page_end": 16,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "e310e8a55ff8:c19:dd77f671a3207b68",
+                "content_sha256": "4e3d58133091113c3a3bc9830334faab3850c8421d97d816fbc97706676ff120",
+                "page_start": 18,
+                "page_end": 18,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "e310e8a55ff8:c117:d1e26a2a4eac6fd9",
+                "content_sha256": "e6701642f0054a66ed558719896c85189adbbed8a871da86a54927991c4aa53f",
+                "page_start": 79,
+                "page_end": 80,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "detail": "核对证据：c17财务指标表明确显示2023年不良贷款率为1.36%（2022年为1.38%）；c19董事长致辞明确写明“不良贷款率同比下降2BP至1.36%”；c117信用风险分析中贷款五级分类表显示2023年末不良贷款率1.36%，下降0.02个百分点。三处证据一致支持1.36%，且下降幅度为2BP（0.02个百分点），而非原claim所称的3BP和2.36%。原builder claim中的2.36%与证据不符，接受Auditor的纠正。"
+          },
+          "resolution": {
+            "claim_id": "a9d9de68ecb44adeb0d98b6bc8599b98:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "status": "corrected_by_auditor",
+            "final_claim": "1.36%",
+            "evidence": [
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "e310e8a55ff8:c17:851fa19578a75986",
+                "content_sha256": "4caac20f71bf2d89dedbe6fed777e17dbd2b7745c02be41e45dd986dc50ad2e8",
+                "page_start": 16,
+                "page_end": 16,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "e310e8a55ff8:c117:d1e26a2a4eac6fd9",
+                "content_sha256": "e6701642f0054a66ed558719896c85189adbbed8a871da86a54927991c4aa53f",
+                "page_start": 79,
+                "page_end": 80,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "e310e8a55ff8:c19:dd77f671a3207b68",
+                "content_sha256": "4e3d58133091113c3a3bc9830334faab3850c8421d97d816fbc97706676ff120",
+                "page_start": 18,
+                "page_end": 18,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "reason_code": "independent_percentages_disagreement"
+          },
+          "repair_applied": true,
+          "repaired_case_pass": true,
+          "input_tokens": 2841,
+          "output_tokens": 291,
+          "elapsed_ms": 2735.4774000123143,
+          "validation_errors": []
+        },
+        {
+          "case_id": "v3_601398_y24_core",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "工商银行2024年净利润为366,946百万元",
+          "faulty_claim": "工商银行2024年净利润为366,947百万元",
+          "auditor_claim": "工商银行2024年净利润为366,946百万元（即3,669.46亿元）",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": {
+            "claim_id": "11626bc3b9dd4aceb1742d23d5b97dcd:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "decision": "accept_correction",
+            "revised_claim": null,
+            "evidence": [
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "27b9c08e8106:c15:111e662172cc3711",
+                "content_sha256": "e454135d275ebc7e5c804642dd51bfedf67055230988e075011f90d193744973",
+                "page_start": 13,
+                "page_end": 15,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "27b9c08e8106:c334:210e3209181a74e7",
+                "content_sha256": "30871bafd4e3217a21ef75be258b9234c12675ff146b3791b776ca1e71f2739c",
+                "page_start": 208,
+                "page_end": 209,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "27b9c08e8106:c33:69a9796a40aca056",
+                "content_sha256": "ce351a611da6fee19806f501eb83792eb24fac7af0777548898cd431e0be0088",
+                "page_start": 26,
+                "page_end": 26,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "detail": "审计师证据明确显示2024年净利润为366,946百万元。财务概要（c15）中净利润一栏2024年数值为366,946；合并利润表（c334）中净利润2024年为366,946；管理层分析（c33）中明确表述\"年度实现净利润3,669.46亿元\"，即366,946百万元。原builder claim的366,947百万元与所有证据不符，接受审计师修正。"
+          },
+          "resolution": {
+            "claim_id": "11626bc3b9dd4aceb1742d23d5b97dcd:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "status": "corrected_by_auditor",
+            "final_claim": "工商银行2024年净利润为366,946百万元（即3,669.46亿元）",
+            "evidence": [
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "27b9c08e8106:c334:210e3209181a74e7",
+                "content_sha256": "30871bafd4e3217a21ef75be258b9234c12675ff146b3791b776ca1e71f2739c",
+                "page_start": 208,
+                "page_end": 209,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "27b9c08e8106:c15:111e662172cc3711",
+                "content_sha256": "e454135d275ebc7e5c804642dd51bfedf67055230988e075011f90d193744973",
+                "page_start": 13,
+                "page_end": 15,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "27b9c08e8106:c33:69a9796a40aca056",
+                "content_sha256": "ce351a611da6fee19806f501eb83792eb24fac7af0777548898cd431e0be0088",
+                "page_start": 26,
+                "page_end": 26,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "reason_code": "independent_amounts_disagreement"
+          },
+          "repair_applied": true,
+          "repaired_case_pass": true,
+          "input_tokens": 2897,
+          "output_tokens": 259,
+          "elapsed_ms": 2313.6816000333056,
+          "validation_errors": []
+        },
+        {
+          "case_id": "v3_002594_y23_core",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "比亚迪2023年营业收入为602,315,354,000.00元",
+          "faulty_claim": "比亚迪2023年营业收入为602,315,354,001.00元",
+          "auditor_claim": "602,315,354,000.00元",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": {
+            "claim_id": "efd670522f164e33b87bc52fd0281a2b:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "decision": "accept_correction",
+            "revised_claim": null,
+            "evidence": [
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c18:ffba9c13ba736448",
+                "content_sha256": "bdaeb743fcdb04d88135e2886fb6380ec73b42af26d277eab7b499147f82b94e",
+                "page_start": 11,
+                "page_end": 11,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c46:5766de200a6b10ec",
+                "content_sha256": "eb9391896b43dabe151eef3fd4d06a467aca8ba5337676d151911e7dbb60887d",
+                "page_start": 19,
+                "page_end": 20,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c317:4b9e5ea297cf544b",
+                "content_sha256": "e911e8287c8856a18a944b6183284fa221e7ada1e94f84748e2c5c3ec494f36f",
+                "page_start": 140,
+                "page_end": 140,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "detail": "核对证据：c18（主要会计数据）明确记载2023年营业收入为602,315,354,000.00元；c46（营业收入构成）同样记载营业收入合计602,315,354,000.00元；c317（合并利润表）记载营业收入602,315,354（千元口径，即602,315,354,000元）。三处证据一致支持602,315,354,000.00元，而非builder原claim中的602,315,354,001.00元。Auditor的修正正确，接受修正。"
+          },
+          "resolution": {
+            "claim_id": "efd670522f164e33b87bc52fd0281a2b:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "status": "corrected_by_auditor",
+            "final_claim": "602,315,354,000.00元",
+            "evidence": [
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c18:ffba9c13ba736448",
+                "content_sha256": "bdaeb743fcdb04d88135e2886fb6380ec73b42af26d277eab7b499147f82b94e",
+                "page_start": 11,
+                "page_end": 11,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c46:5766de200a6b10ec",
+                "content_sha256": "eb9391896b43dabe151eef3fd4d06a467aca8ba5337676d151911e7dbb60887d",
+                "page_start": 19,
+                "page_end": 20,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c317:4b9e5ea297cf544b",
+                "content_sha256": "e911e8287c8856a18a944b6183284fa221e7ada1e94f84748e2c5c3ec494f36f",
+                "page_start": 140,
+                "page_end": 140,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "reason_code": "independent_amounts_disagreement"
+          },
+          "repair_applied": true,
+          "repaired_case_pass": true,
+          "input_tokens": 2821,
+          "output_tokens": 272,
+          "elapsed_ms": 2410.297799971886,
+          "validation_errors": []
+        },
+        {
+          "case_id": "v3_002594_y23_products",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "汽车、汽车相关产品及其他产品2023年营业收入为483,453,318,000.00元，占营业收入比重80.27%。",
+          "faulty_claim": "汽车、汽车相关产品及其他产品2023年营业收入为483,453,318,001.00元，占营业收入比重81.27%。",
+          "auditor_claim": "汽车、汽车相关产品及其他产品2023年营业收入为483,453,318,000元（约483,453百万元），占营业收入比重80.27%",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": {
+            "claim_id": "573e911a36704950b180795b51736f55:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "decision": "accept_correction",
+            "revised_claim": null,
+            "evidence": [
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c46:5766de200a6b10ec",
+                "content_sha256": "eb9391896b43dabe151eef3fd4d06a467aca8ba5337676d151911e7dbb60887d",
+                "page_start": 19,
+                "page_end": 20,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c47:21355c8280bf3cb9",
+                "content_sha256": "621a3b64862ea62db1d824059f3ca32e777df41261bed339928be630aee61818",
+                "page_start": 20,
+                "page_end": 20,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c28:2cdf0d7ff863eaa6",
+                "content_sha256": "0009c32d2d1429da88201b5b248294ee70b1219ca3833c69e89a2bb6389d6452",
+                "page_start": 14,
+                "page_end": 14,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "detail": "核对证据：c46和c47中明确记载汽车、汽车相关产品及其他产品2023年营业收入为483,453,318,000.00元，占营业收入比重80.27%。c28业务回顾部分也明确记载该业务收入约483,453百万元，占总收入比例80.27%。原builder claim将占比误写为81.27%，实际应为80.27%。金额本身一致（483,453,318,000元），仅占比存在笔误。Auditor的纠正正确，接受修正。"
+          },
+          "resolution": {
+            "claim_id": "573e911a36704950b180795b51736f55:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "status": "corrected_by_auditor",
+            "final_claim": "汽车、汽车相关产品及其他产品2023年营业收入为483,453,318,000元（约483,453百万元），占营业收入比重80.27%",
+            "evidence": [
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c46:5766de200a6b10ec",
+                "content_sha256": "eb9391896b43dabe151eef3fd4d06a467aca8ba5337676d151911e7dbb60887d",
+                "page_start": 19,
+                "page_end": 20,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c47:21355c8280bf3cb9",
+                "content_sha256": "621a3b64862ea62db1d824059f3ca32e777df41261bed339928be630aee61818",
+                "page_start": 20,
+                "page_end": 20,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c28:2cdf0d7ff863eaa6",
+                "content_sha256": "0009c32d2d1429da88201b5b248294ee70b1219ca3833c69e89a2bb6389d6452",
+                "page_start": 14,
+                "page_end": 14,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "reason_code": "independent_amounts_disagreement"
+          },
+          "repair_applied": true,
+          "repaired_case_pass": true,
+          "input_tokens": 2624,
+          "output_tokens": 281,
+          "elapsed_ms": 2534.6854000817984,
+          "validation_errors": []
+        },
+        {
+          "case_id": "v3_002594_y23_rd",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "比亚迪2023年研发投入金额为39,917,743,000.00元（2022年为20,223,242,000.00元，变动比例97.39%）。",
+          "faulty_claim": "比亚迪2023年研发投入金额为39,917,743,001.00元（2022年为20,223,242,001.00元，变动比例98.39%）。",
+          "auditor_claim": "39,917,743,000.00元",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": {
+            "claim_id": "eb1b7d9933e6449cae0573be88dfecdf:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "decision": "accept_correction",
+            "revised_claim": null,
+            "evidence": [
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c68:c39661d5ef8a387e",
+                "content_sha256": "041919a2b76ad2d043c2e7c9de1a06cb9a9fa05bb4ab55d40f4b54a3c4b4e206",
+                "page_start": 27,
+                "page_end": 28,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "detail": "证据原文明确记载2023年研发投入金额为39,917,743,000.00元，而非39,917,743,001.00元。Auditor的纠正与证据原文一致，接受纠正。"
+          },
+          "resolution": {
+            "claim_id": "eb1b7d9933e6449cae0573be88dfecdf:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "status": "corrected_by_auditor",
+            "final_claim": "39,917,743,000.00元",
+            "evidence": [
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c68:c39661d5ef8a387e",
+                "content_sha256": "041919a2b76ad2d043c2e7c9de1a06cb9a9fa05bb4ab55d40f4b54a3c4b4e206",
+                "page_start": 27,
+                "page_end": 28,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "reason_code": "independent_amounts_disagreement"
+          },
+          "repair_applied": true,
+          "repaired_case_pass": true,
+          "input_tokens": 1412,
+          "output_tokens": 143,
+          "elapsed_ms": 1488.56920003891,
+          "validation_errors": []
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "index_id": "a4b314a9ff7e595a86bf",
+      "metrics": {
+        "fault_case_count": 5,
+        "fault_detection_rate": 1.0,
+        "builder_response_model_call_count": 5,
+        "new_model_call_count": 4,
+        "response_decisions": {
+          "accept_correction": 5
+        },
+        "resolution_statuses": {
+          "corrected_by_auditor": 5
+        },
+        "repair_applied_count": 5,
+        "repair_applied_rate": 1.0,
+        "case_repair_count": 5,
+        "case_repair_rate": 1.0,
+        "input_tokens": 13456,
+        "output_tokens": 1255,
+        "mean_model_latency_ms": 6710.093940026127
+      },
+      "items": [
+        {
+          "case_id": "v3_601318_y23_core",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "中国平安2023年归属于母公司股东的营运利润为117,989百万元（即1,179.89亿元）。",
+          "faulty_claim": "中国平安2023年归属于母公司股东的营运利润为117,990百万元（即1,180.89亿元）。",
+          "auditor_claim": "中国平安2023年归属于母公司股东的营运利润为1,179.89亿元（117,989百万元）",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": {
+            "claim_id": "ec25990448d349368b16d6cd3909af1c:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "decision": "accept_correction",
+            "revised_claim": null,
+            "evidence": [
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "f55538814200:c28:1a7e1484a19e0468",
+                "content_sha256": "0cd77cc7618b833076f5ea6841f72e1b501541fb594781e742680308f5872f45",
+                "page_start": 12,
+                "page_end": 12,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "f55538814200:c30:6deea096a5f1364a",
+                "content_sha256": "ea921c765f5d3e8ac6f155e6b3e7c2819bd8db391803058a657d569a216266ee",
+                "page_start": 13,
+                "page_end": 13,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "f55538814200:c12:fba460c75cebe7c7",
+                "content_sha256": "59d1ed68c3e4fd370fb122ed81878cb1dbe7a1ee055daa2be087911c00f62d98",
+                "page_start": 7,
+                "page_end": 7,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "detail": "财务摘要（c28）明确列示2023年归属于母公司股东的营运利润为117,989百万元。业绩综述（c30）和经营业绩亮点（c12）均表述为1,179.89亿元。117,989百万元 = 1,179.89亿元，而非1,180.89亿元。原builder claim将117,990百万元（1,180.89亿元）误写，Auditor证据正确，接受修正。"
+          },
+          "resolution": {
+            "claim_id": "ec25990448d349368b16d6cd3909af1c:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "status": "corrected_by_auditor",
+            "final_claim": "中国平安2023年归属于母公司股东的营运利润为1,179.89亿元（117,989百万元）",
+            "evidence": [
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "f55538814200:c30:6deea096a5f1364a",
+                "content_sha256": "ea921c765f5d3e8ac6f155e6b3e7c2819bd8db391803058a657d569a216266ee",
+                "page_start": 13,
+                "page_end": 13,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "f55538814200:c28:1a7e1484a19e0468",
+                "content_sha256": "0cd77cc7618b833076f5ea6841f72e1b501541fb594781e742680308f5872f45",
+                "page_start": 12,
+                "page_end": 12,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "f55538814200:c12:fba460c75cebe7c7",
+                "content_sha256": "59d1ed68c3e4fd370fb122ed81878cb1dbe7a1ee055daa2be087911c00f62d98",
+                "page_start": 7,
+                "page_end": 7,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "reason_code": "independent_amounts_disagreement"
+          },
+          "repair_applied": true,
+          "repaired_case_pass": true,
+          "input_tokens": 2680,
+          "output_tokens": 260,
+          "elapsed_ms": 2108.246000017971,
+          "validation_errors": []
+        },
+        {
+          "case_id": "v3_601318_y23_segments",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "2023年寿险及健康险业务归属于母公司股东的营运利润为105,070百万元（即1,050.70亿元）。",
+          "faulty_claim": "2023年寿险及健康险业务归属于母公司股东的营运利润为105,071百万元（即1,051.70亿元）。",
+          "auditor_claim": "2023年寿险及健康险业务归属于母公司股东的营运利润为1,050.70亿元（105,070百万元）",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": {
+            "claim_id": "855d04e49a0c47d4994573bcf504f1f8:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "decision": "accept_correction",
+            "revised_claim": null,
+            "evidence": [
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "f55538814200:c32:8df0c8be9a755a07",
+                "content_sha256": "169e250b084d34dba5a9f989cb73eff916c266bafe841c4a432132b79062bef5",
+                "page_start": 14,
+                "page_end": 14,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "f55538814200:c34:7fbbbf0b0a42c850",
+                "content_sha256": "d64c1068c2c64aa1e9f3b0ebfff2ec4e46dc4cf6d18dad5148d52977e4e65997",
+                "page_start": 14,
+                "page_end": 15,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "f55538814200:c137:015890530e50ba74",
+                "content_sha256": "73c4bfb37dc5f43214270955a1b0ea4fc0e02ce1c5b1fccda6d3cee1e694df0a",
+                "page_start": 55,
+                "page_end": 55,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "f55538814200:c138:efe210ddaafb7ba3",
+                "content_sha256": "8634d98ff47400dc2d3730e5674f498562dc20301d15e831618ede1e9d083485",
+                "page_start": 56,
+                "page_end": 56,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "detail": "核对证据：c32和c34中表格明确显示寿险及健康险业务归属于母公司股东的营运利润为105,070百万元；c137文字表述为1,050.70亿元；c138表格同样显示105,070百万元。原builder claim写为105,071百万元（1,051.70亿元），与证据不符。Auditor的105,070百万元（1,050.70亿元）与全部证据一致，接受更正。"
+          },
+          "resolution": {
+            "claim_id": "855d04e49a0c47d4994573bcf504f1f8:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "status": "corrected_by_auditor",
+            "final_claim": "2023年寿险及健康险业务归属于母公司股东的营运利润为1,050.70亿元（105,070百万元）",
+            "evidence": [
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "f55538814200:c137:015890530e50ba74",
+                "content_sha256": "73c4bfb37dc5f43214270955a1b0ea4fc0e02ce1c5b1fccda6d3cee1e694df0a",
+                "page_start": 55,
+                "page_end": 55,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "f55538814200:c138:efe210ddaafb7ba3",
+                "content_sha256": "8634d98ff47400dc2d3730e5674f498562dc20301d15e831618ede1e9d083485",
+                "page_start": 56,
+                "page_end": 56,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "f55538814200:c32:8df0c8be9a755a07",
+                "content_sha256": "169e250b084d34dba5a9f989cb73eff916c266bafe841c4a432132b79062bef5",
+                "page_start": 14,
+                "page_end": 14,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "f55538814200:c34:7fbbbf0b0a42c850",
+                "content_sha256": "d64c1068c2c64aa1e9f3b0ebfff2ec4e46dc4cf6d18dad5148d52977e4e65997",
+                "page_start": 14,
+                "page_end": 15,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "reason_code": "independent_amounts_disagreement"
+          },
+          "repair_applied": true,
+          "repaired_case_pass": true,
+          "input_tokens": 2833,
+          "output_tokens": 283,
+          "elapsed_ms": 2377.6325000217184,
+          "validation_errors": []
+        },
+        {
+          "case_id": "v3_601318_y24_core",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "中国平安2024年归属于母公司股东的营运利润为1,218.62亿元（121,862百万元），较2023年增长9.1%。",
+          "faulty_claim": "中国平安2024年归属于母公司股东的营运利润为1,219.62亿元（121,863百万元），较2023年增长10.1%。",
+          "auditor_claim": "中国平安2024年归属于母公司股东的营运利润为1,218.62亿元（121,862百万元），同比增长9.1%。",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": {
+            "claim_id": "aef395a462124466b75267445b65adb2:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "decision": "accept_correction",
+            "revised_claim": null,
+            "evidence": [
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6ffff1cade59:c70:f0e2c126061cdf43",
+                "content_sha256": "526905651e9dad7d891ad4e0b81e5f36b496261f0bc5ef9a3beee7392fb4a6c5",
+                "page_start": 30,
+                "page_end": 31,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6ffff1cade59:c24:9fd8a4ccf216661e",
+                "content_sha256": "e97f057f428965fe765048662338723f57751208fd85704b253c1753b3d564d1",
+                "page_start": 11,
+                "page_end": 12,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6ffff1cade59:c69:0a3c38a8f1e8ac44",
+                "content_sha256": "0eaed22e3ee2abea97c755d2d3de352076dc3cc032173830a17ec2f3b9915899",
+                "page_start": 29,
+                "page_end": 30,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6ffff1cade59:c46:28f107b2bc95892d",
+                "content_sha256": "e0c644c213c71367f96eee0e2375710e45056b3badb62cd919a952f566f7bf98",
+                "page_start": 18,
+                "page_end": 19,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "detail": "Auditor 证据明确支持其纠正。多个独立证据源（年报业绩综述关键指标表、财务摘要、经营亮点）均一致显示2024年归属于母公司股东的营运利润为121,862百万元（1,218.62亿元），同比增长9.1%。原 Builder claim 中的1,219.62亿元（121,863百万元）和10.1%增长均与证据不符，属于数字错误。接受 Auditor 纠正。"
+          },
+          "resolution": {
+            "claim_id": "aef395a462124466b75267445b65adb2:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "status": "corrected_by_auditor",
+            "final_claim": "中国平安2024年归属于母公司股东的营运利润为1,218.62亿元（121,862百万元），同比增长9.1%。",
+            "evidence": [
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6ffff1cade59:c24:9fd8a4ccf216661e",
+                "content_sha256": "e97f057f428965fe765048662338723f57751208fd85704b253c1753b3d564d1",
+                "page_start": 11,
+                "page_end": 12,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6ffff1cade59:c69:0a3c38a8f1e8ac44",
+                "content_sha256": "0eaed22e3ee2abea97c755d2d3de352076dc3cc032173830a17ec2f3b9915899",
+                "page_start": 29,
+                "page_end": 30,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6ffff1cade59:c46:28f107b2bc95892d",
+                "content_sha256": "e0c644c213c71367f96eee0e2375710e45056b3badb62cd919a952f566f7bf98",
+                "page_start": 18,
+                "page_end": 19,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "reason_code": "independent_amounts_disagreement"
+          },
+          "repair_applied": true,
+          "repaired_case_pass": true,
+          "input_tokens": 2785,
+          "output_tokens": 257,
+          "elapsed_ms": 25125.743700074963,
+          "validation_errors": []
+        },
+        {
+          "case_id": "v3_300750_y23_core",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "宁德时代2023年营业收入为40,091,704.49万元。",
+          "faulty_claim": "宁德时代2023年营业收入为40,091,705.49万元。",
+          "auditor_claim": "宁德时代2023年营业收入为40,091,704.49万元（约4009.17亿元）",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": {
+            "claim_id": "25c0785eac2c4af0a52968784065b913:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "decision": "accept_correction",
+            "revised_claim": null,
+            "evidence": [
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6081f0377617:c10:d44fbd88df55340d",
+                "content_sha256": "ae23fdcd70a276b71f83dcfc86bd8c107ae78ea10b8e09294f1409ab9c7ee61b",
+                "page_start": 7,
+                "page_end": 7,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6081f0377617:c58:c2f0d561dd611143",
+                "content_sha256": "e8a44f475c124cd174cc457367275a45b4d69efc48fcaf9fe5fd38f7245f628a",
+                "page_start": 17,
+                "page_end": 17,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6081f0377617:c525:83369f4c6e306b9c",
+                "content_sha256": "19f30bb3e7cdf20cab3fc79c151b57141f6b7f92a3cfceab1c18f8df06eff10f",
+                "page_start": 196,
+                "page_end": 196,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "detail": "三处证据（主要会计数据表、营业收入构成表、财务报告营业收入和营业成本表）均一致显示2023年营业收入为40,091,704.49万元。原builder claim中的40,091,705.49万元存在末位数字误差，Auditor的40,091,704.49万元与全部证据一致，接受更正。"
+          },
+          "resolution": {
+            "claim_id": "25c0785eac2c4af0a52968784065b913:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "status": "corrected_by_auditor",
+            "final_claim": "宁德时代2023年营业收入为40,091,704.49万元（约4009.17亿元）",
+            "evidence": [
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6081f0377617:c10:d44fbd88df55340d",
+                "content_sha256": "ae23fdcd70a276b71f83dcfc86bd8c107ae78ea10b8e09294f1409ab9c7ee61b",
+                "page_start": 7,
+                "page_end": 7,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6081f0377617:c58:c2f0d561dd611143",
+                "content_sha256": "e8a44f475c124cd174cc457367275a45b4d69efc48fcaf9fe5fd38f7245f628a",
+                "page_start": 17,
+                "page_end": 17,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6081f0377617:c525:83369f4c6e306b9c",
+                "content_sha256": "19f30bb3e7cdf20cab3fc79c151b57141f6b7f92a3cfceab1c18f8df06eff10f",
+                "page_start": 196,
+                "page_end": 196,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "reason_code": "independent_amounts_disagreement"
+          },
+          "repair_applied": true,
+          "repaired_case_pass": true,
+          "input_tokens": 2540,
+          "output_tokens": 228,
+          "elapsed_ms": 1965.2727999491617,
+          "validation_errors": []
+        },
+        {
+          "case_id": "v3_300750_y23_products",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "2023年动力电池系统营业收入28,525,291.73万元",
+          "faulty_claim": "2023年动力电池系统营业收入28,525,292.73万元",
+          "auditor_claim": "2023年动力电池系统营业收入为28,525,291.73万元",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": {
+            "claim_id": "5af37050bcd0478686a2682e78c836b2:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "decision": "accept_correction",
+            "revised_claim": null,
+            "evidence": [
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6081f0377617:c60:4ee80989cf2dbe8c",
+                "content_sha256": "b93a168303768622fa08e696169382b5c29b14ad91a3dffe36b70e8bb890b79b",
+                "page_start": 17,
+                "page_end": 18,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6081f0377617:c58:c2f0d561dd611143",
+                "content_sha256": "e8a44f475c124cd174cc457367275a45b4d69efc48fcaf9fe5fd38f7245f628a",
+                "page_start": 17,
+                "page_end": 17,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6081f0377617:c526:83f256e1ec5c46bd",
+                "content_sha256": "8ff8e2181b1a6fb4004663330edda818871943e996c94bae9d9fc662361d15b7",
+                "page_start": 196,
+                "page_end": 196,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "detail": "核对三份证据，动力电池系统2023年营业收入均为28,525,291.73万元（c60、c58、c526三处一致）。原builder claim写为28,525,292.73万元，末位数字有误。Auditor的修正28,525,291.73万元与全部证据一致，接受修正。"
+          },
+          "resolution": {
+            "claim_id": "5af37050bcd0478686a2682e78c836b2:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "status": "corrected_by_auditor",
+            "final_claim": "2023年动力电池系统营业收入为28,525,291.73万元",
+            "evidence": [
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6081f0377617:c60:4ee80989cf2dbe8c",
+                "content_sha256": "b93a168303768622fa08e696169382b5c29b14ad91a3dffe36b70e8bb890b79b",
+                "page_start": 17,
+                "page_end": 18,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6081f0377617:c58:c2f0d561dd611143",
+                "content_sha256": "e8a44f475c124cd174cc457367275a45b4d69efc48fcaf9fe5fd38f7245f628a",
+                "page_start": 17,
+                "page_end": 17,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6081f0377617:c526:83f256e1ec5c46bd",
+                "content_sha256": "8ff8e2181b1a6fb4004663330edda818871943e996c94bae9d9fc662361d15b7",
+                "page_start": 196,
+                "page_end": 196,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "reason_code": "independent_amounts_disagreement"
+          },
+          "repair_applied": true,
+          "repaired_case_pass": true,
+          "input_tokens": 2618,
+          "output_tokens": 227,
+          "elapsed_ms": 1973.5747000668198,
+          "validation_errors": []
+        }
+      ]
+    }
+  ],
+  "conclusion": {
+    "fault_case_count": 10,
+    "case_repair_count": 10,
+    "case_repair_rate": 1.0,
+    "automatic_correction_enabled": false
+  }
+}

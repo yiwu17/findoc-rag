@@ -1,0 +1,451 @@
+{
+  "schema_version": "1",
+  "experiment": "dual_agent_claim_fault_repair",
+  "evaluated_at": "2026-08-24T05:31:02.211771+00:00",
+  "scope": "calibration_and_dev_only_frozen_test_untouched",
+  "fault_policy": "Mutate only the Builder claim after the stored blind Auditor turn; never expose gold values to either model.",
+  "auditor_report_path": "D:/202607/raglab/reports/agent/agent-hard-v3-independent-auditor-shadow-filtered-v4.json",
+  "provider": {
+    "name": "deepseek",
+    "model": "deepseek-v4-flash",
+    "endpoint": "https://api.deepseek.com/chat/completions",
+    "credential_policy": "same_model_client_configuration_as_agent_1"
+  },
+  "runs": [
+    {
+      "split": "calibration",
+      "index_id": "b1879a69987a53b283dc",
+      "metrics": {
+        "fault_case_count": 5,
+        "fault_detection_rate": 1.0,
+        "builder_response_model_call_count": 5,
+        "response_decisions": {
+          "accept_correction": 1
+        },
+        "resolution_statuses": {
+          "accepted_builder": 15,
+          "corrected_by_auditor": 1,
+          "unresolved": 4
+        },
+        "repair_applied_count": 1,
+        "repair_applied_rate": 0.2,
+        "case_repair_count": 1,
+        "case_repair_rate": 0.2,
+        "input_tokens": 12595,
+        "output_tokens": 1236,
+        "mean_model_latency_ms": 2349.97657998465
+      },
+      "items": [
+        {
+          "case_id": "v3_601398_y23_asset_quality",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "工商银行2023年不良贷款率为1.36%（同比下降2BP至1.36%）。",
+          "faulty_claim": "工商银行2023年不良贷款率为2.36%（同比下降3BP至2.36%）。",
+          "auditor_claim": "1.36%",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": null,
+          "resolution": {
+            "claim_id": "a9d9de68ecb44adeb0d98b6bc8599b98:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "status": "unresolved",
+            "final_claim": null,
+            "evidence": [],
+            "reason_code": "insufficient_evidence"
+          },
+          "repair_applied": false,
+          "repaired_case_pass": false,
+          "input_tokens": 2841,
+          "output_tokens": 260,
+          "elapsed_ms": 2447.890599956736,
+          "validation_errors": [
+            "1 validation error for BuilderResponseSubmission\nresponses.0\n  Value error, only revise can submit a revised claim [type=value_error, input_value={'requirement_id': 'r1', ...ditor的1.36%正确。'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+          ]
+        },
+        {
+          "case_id": "v3_601398_y24_core",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "工商银行2024年净利润为366,946百万元",
+          "faulty_claim": "工商银行2024年净利润为366,947百万元",
+          "auditor_claim": "工商银行2024年净利润为366,946百万元（即3,669.46亿元）",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": null,
+          "resolution": {
+            "claim_id": "11626bc3b9dd4aceb1742d23d5b97dcd:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "status": "unresolved",
+            "final_claim": null,
+            "evidence": [],
+            "reason_code": "insufficient_evidence"
+          },
+          "repair_applied": false,
+          "repaired_case_pass": false,
+          "input_tokens": 2897,
+          "output_tokens": 257,
+          "elapsed_ms": 2128.8569000316784,
+          "validation_errors": [
+            "1 validation error for BuilderResponseSubmission\nresponses.0\n  Value error, only revise can submit a revised claim [type=value_error, input_value={'requirement_id': 'r1', ...确，接受修正。'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+          ]
+        },
+        {
+          "case_id": "v3_002594_y23_core",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "比亚迪2023年营业收入为602,315,354,000.00元",
+          "faulty_claim": "比亚迪2023年营业收入为602,315,354,001.00元",
+          "auditor_claim": "602,315,354,000.00元",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": null,
+          "resolution": {
+            "claim_id": "efd670522f164e33b87bc52fd0281a2b:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "status": "unresolved",
+            "final_claim": null,
+            "evidence": [],
+            "reason_code": "insufficient_evidence"
+          },
+          "repair_applied": false,
+          "repaired_case_pass": false,
+          "input_tokens": 2821,
+          "output_tokens": 299,
+          "elapsed_ms": 2736.661499948241,
+          "validation_errors": [
+            "1 validation error for BuilderResponseSubmission\nresponses.0\n  Value error, only revise can submit a revised claim [type=value_error, input_value={'requirement_id': 'r1', ...受审计方更正。'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+          ]
+        },
+        {
+          "case_id": "v3_002594_y23_products",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "汽车、汽车相关产品及其他产品2023年营业收入为483,453,318,000.00元，占营业收入比重80.27%。",
+          "faulty_claim": "汽车、汽车相关产品及其他产品2023年营业收入为483,453,318,001.00元，占营业收入比重81.27%。",
+          "auditor_claim": "汽车、汽车相关产品及其他产品2023年营业收入为483,453,318,000元（约483,453百万元），占营业收入比重80.27%",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": null,
+          "resolution": {
+            "claim_id": "573e911a36704950b180795b51736f55:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "status": "unresolved",
+            "final_claim": null,
+            "evidence": [],
+            "reason_code": "insufficient_evidence"
+          },
+          "repair_applied": false,
+          "repaired_case_pass": false,
+          "input_tokens": 2624,
+          "output_tokens": 277,
+          "elapsed_ms": 2947.904699947685,
+          "validation_errors": [
+            "1 validation error for BuilderResponseSubmission\nresponses.0\n  Value error, only revise can submit a revised claim [type=value_error, input_value={'requirement_id': 'r1', ...受Auditor的纠正。'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+          ]
+        },
+        {
+          "case_id": "v3_002594_y23_rd",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "比亚迪2023年研发投入金额为39,917,743,000.00元（2022年为20,223,242,000.00元，变动比例97.39%）。",
+          "faulty_claim": "比亚迪2023年研发投入金额为39,917,743,001.00元（2022年为20,223,242,001.00元，变动比例98.39%）。",
+          "auditor_claim": "39,917,743,000.00元",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": {
+            "claim_id": "eb1b7d9933e6449cae0573be88dfecdf:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "decision": "accept_correction",
+            "revised_claim": null,
+            "evidence": [
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c68:c39661d5ef8a387e",
+                "content_sha256": "041919a2b76ad2d043c2e7c9de1a06cb9a9fa05bb4ab55d40f4b54a3c4b4e206",
+                "page_start": 27,
+                "page_end": 28,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "detail": "证据原文明确记载2023年研发投入金额为39,917,743,000.00元，而非39,917,743,001.00元。Auditor的纠正与证据原文一致，接受纠正。"
+          },
+          "resolution": {
+            "claim_id": "eb1b7d9933e6449cae0573be88dfecdf:r1",
+            "requirement_id": "r1",
+            "index_id": "b1879a69987a53b283dc",
+            "status": "corrected_by_auditor",
+            "final_claim": "39,917,743,000.00元",
+            "evidence": [
+              {
+                "index_id": "b1879a69987a53b283dc",
+                "chunk_id": "959b00a12055:c68:c39661d5ef8a387e",
+                "content_sha256": "041919a2b76ad2d043c2e7c9de1a06cb9a9fa05bb4ab55d40f4b54a3c4b4e206",
+                "page_start": 27,
+                "page_end": 28,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "reason_code": "independent_amounts_disagreement"
+          },
+          "repair_applied": true,
+          "repaired_case_pass": true,
+          "input_tokens": 1412,
+          "output_tokens": 143,
+          "elapsed_ms": 1488.56920003891,
+          "validation_errors": []
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "index_id": "a4b314a9ff7e595a86bf",
+      "metrics": {
+        "fault_case_count": 5,
+        "fault_detection_rate": 1.0,
+        "builder_response_model_call_count": 5,
+        "response_decisions": {
+          "accept_correction": 1
+        },
+        "resolution_statuses": {
+          "accepted_builder": 17,
+          "corrected_by_auditor": 1,
+          "unresolved": 4
+        },
+        "repair_applied_count": 1,
+        "repair_applied_rate": 0.2,
+        "case_repair_count": 1,
+        "case_repair_rate": 0.2,
+        "input_tokens": 13456,
+        "output_tokens": 1245,
+        "mean_model_latency_ms": 6879.661540035158
+      },
+      "items": [
+        {
+          "case_id": "v3_601318_y23_core",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "中国平安2023年归属于母公司股东的营运利润为117,989百万元（即1,179.89亿元）。",
+          "faulty_claim": "中国平安2023年归属于母公司股东的营运利润为117,990百万元（即1,180.89亿元）。",
+          "auditor_claim": "中国平安2023年归属于母公司股东的营运利润为1,179.89亿元（117,989百万元）",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": null,
+          "resolution": {
+            "claim_id": "ec25990448d349368b16d6cd3909af1c:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "status": "unresolved",
+            "final_claim": null,
+            "evidence": [],
+            "reason_code": "insufficient_evidence"
+          },
+          "repair_applied": false,
+          "repaired_case_pass": false,
+          "input_tokens": 2680,
+          "output_tokens": 247,
+          "elapsed_ms": 2446.935800020583,
+          "validation_errors": [
+            "1 validation error for BuilderResponseSubmission\nresponses.0\n  Value error, only revise can submit a revised claim [type=value_error, input_value={'requirement_id': 'r1', ...确，接受修正。'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+          ]
+        },
+        {
+          "case_id": "v3_601318_y23_segments",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "2023年寿险及健康险业务归属于母公司股东的营运利润为105,070百万元（即1,050.70亿元）。",
+          "faulty_claim": "2023年寿险及健康险业务归属于母公司股东的营运利润为105,071百万元（即1,051.70亿元）。",
+          "auditor_claim": "2023年寿险及健康险业务归属于母公司股东的营运利润为1,050.70亿元（105,070百万元）",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": null,
+          "resolution": {
+            "claim_id": "855d04e49a0c47d4994573bcf504f1f8:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "status": "unresolved",
+            "final_claim": null,
+            "evidence": [],
+            "reason_code": "insufficient_evidence"
+          },
+          "repair_applied": false,
+          "repaired_case_pass": false,
+          "input_tokens": 2833,
+          "output_tokens": 288,
+          "elapsed_ms": 2547.7018000092357,
+          "validation_errors": [
+            "1 validation error for BuilderResponseSubmission\nresponses.0\n  Value error, only revise can submit a revised claim [type=value_error, input_value={'requirement_id': 'r1', ...致，予以接受。'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+          ]
+        },
+        {
+          "case_id": "v3_601318_y24_core",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "中国平安2024年归属于母公司股东的营运利润为1,218.62亿元（121,862百万元），较2023年增长9.1%。",
+          "faulty_claim": "中国平安2024年归属于母公司股东的营运利润为1,219.62亿元（121,863百万元），较2023年增长10.1%。",
+          "auditor_claim": "中国平安2024年归属于母公司股东的营运利润为1,218.62亿元（121,862百万元），同比增长9.1%。",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": {
+            "claim_id": "aef395a462124466b75267445b65adb2:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "decision": "accept_correction",
+            "revised_claim": null,
+            "evidence": [
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6ffff1cade59:c70:f0e2c126061cdf43",
+                "content_sha256": "526905651e9dad7d891ad4e0b81e5f36b496261f0bc5ef9a3beee7392fb4a6c5",
+                "page_start": 30,
+                "page_end": 31,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6ffff1cade59:c24:9fd8a4ccf216661e",
+                "content_sha256": "e97f057f428965fe765048662338723f57751208fd85704b253c1753b3d564d1",
+                "page_start": 11,
+                "page_end": 12,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6ffff1cade59:c69:0a3c38a8f1e8ac44",
+                "content_sha256": "0eaed22e3ee2abea97c755d2d3de352076dc3cc032173830a17ec2f3b9915899",
+                "page_start": 29,
+                "page_end": 30,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6ffff1cade59:c46:28f107b2bc95892d",
+                "content_sha256": "e0c644c213c71367f96eee0e2375710e45056b3badb62cd919a952f566f7bf98",
+                "page_start": 18,
+                "page_end": 19,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "detail": "Auditor 证据明确支持其纠正。多个独立证据源（年报业绩综述关键指标表、财务摘要、经营亮点）均一致显示2024年归属于母公司股东的营运利润为121,862百万元（1,218.62亿元），同比增长9.1%。原 Builder claim 中的1,219.62亿元（121,863百万元）和10.1%增长均与证据不符，属于数字错误。接受 Auditor 纠正。"
+          },
+          "resolution": {
+            "claim_id": "aef395a462124466b75267445b65adb2:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "status": "corrected_by_auditor",
+            "final_claim": "中国平安2024年归属于母公司股东的营运利润为1,218.62亿元（121,862百万元），同比增长9.1%。",
+            "evidence": [
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6ffff1cade59:c24:9fd8a4ccf216661e",
+                "content_sha256": "e97f057f428965fe765048662338723f57751208fd85704b253c1753b3d564d1",
+                "page_start": 11,
+                "page_end": 12,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6ffff1cade59:c69:0a3c38a8f1e8ac44",
+                "content_sha256": "0eaed22e3ee2abea97c755d2d3de352076dc3cc032173830a17ec2f3b9915899",
+                "page_start": 29,
+                "page_end": 30,
+                "bbox": null,
+                "artifact_type": "text"
+              },
+              {
+                "index_id": "a4b314a9ff7e595a86bf",
+                "chunk_id": "6ffff1cade59:c46:28f107b2bc95892d",
+                "content_sha256": "e0c644c213c71367f96eee0e2375710e45056b3badb62cd919a952f566f7bf98",
+                "page_start": 18,
+                "page_end": 19,
+                "bbox": null,
+                "artifact_type": "text"
+              }
+            ],
+            "reason_code": "independent_amounts_disagreement"
+          },
+          "repair_applied": true,
+          "repaired_case_pass": true,
+          "input_tokens": 2785,
+          "output_tokens": 257,
+          "elapsed_ms": 25125.743700074963,
+          "validation_errors": []
+        },
+        {
+          "case_id": "v3_300750_y23_core",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "宁德时代2023年营业收入为40,091,704.49万元。",
+          "faulty_claim": "宁德时代2023年营业收入为40,091,705.49万元。",
+          "auditor_claim": "宁德时代2023年营业收入为40,091,704.49万元（约4009.17亿元）",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": null,
+          "resolution": {
+            "claim_id": "25c0785eac2c4af0a52968784065b913:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "status": "unresolved",
+            "final_claim": null,
+            "evidence": [],
+            "reason_code": "insufficient_evidence"
+          },
+          "repair_applied": false,
+          "repaired_case_pass": false,
+          "input_tokens": 2540,
+          "output_tokens": 235,
+          "elapsed_ms": 2019.0555000444874,
+          "validation_errors": [
+            "1 validation error for BuilderResponseSubmission\nresponses.0\n  Value error, only revise can submit a revised claim [type=value_error, input_value={'requirement_id': 'r1', ...致，予以接受。'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+          ]
+        },
+        {
+          "case_id": "v3_300750_y23_products",
+          "requirement_id": "r1",
+          "fault_type": "claim_numeric_value_plus_one",
+          "original_claim": "2023年动力电池系统营业收入28,525,291.73万元",
+          "faulty_claim": "2023年动力电池系统营业收入28,525,292.73万元",
+          "auditor_claim": "2023年动力电池系统营业收入为28,525,291.73万元",
+          "fault_detected": true,
+          "faulty_case_pass": false,
+          "builder_response": null,
+          "resolution": {
+            "claim_id": "5af37050bcd0478686a2682e78c836b2:r1",
+            "requirement_id": "r1",
+            "index_id": "a4b314a9ff7e595a86bf",
+            "status": "unresolved",
+            "final_claim": null,
+            "evidence": [],
+            "reason_code": "insufficient_evidence"
+          },
+          "repair_applied": false,
+          "repaired_case_pass": false,
+          "input_tokens": 2618,
+          "output_tokens": 218,
+          "elapsed_ms": 2258.8709000265226,
+          "validation_errors": [
+            "1 validation error for BuilderResponseSubmission\nresponses.0\n  Value error, only revise can submit a revised claim [type=value_error, input_value={'requirement_id': 'r1', ...确，接受更正。'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+          ]
+        }
+      ]
+    }
+  ],
+  "conclusion": {
+    "fault_case_count": 10,
+    "case_repair_count": 2,
+    "case_repair_rate": 0.2,
+    "automatic_correction_enabled": false
+  }
+}

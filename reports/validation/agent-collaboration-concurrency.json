@@ -1,0 +1,42 @@
+{
+  "schema_version": "1",
+  "experiment": "agent-collaboration-case-board-concurrency",
+  "scope": "infrastructure_only_no_model_quality_claim",
+  "executed_at": "2026-08-24T03:20:57.296675+00:00",
+  "configuration": {
+    "case_count": 100,
+    "worker_count": 16,
+    "tenant_count": 4,
+    "pinned_index_id": "collaboration-experiment-index-v1",
+    "store": "sqlite_wal"
+  },
+  "faults_injected_per_case": [
+    "duplicate_builder_delivery",
+    "stale_case_version",
+    "index_identity_drift",
+    "duplicate_resolution_delivery",
+    "competing_second_resolution",
+    "store_restart"
+  ],
+  "results": {
+    "passed": true,
+    "invariant_error_count": 0,
+    "invariant_errors": [],
+    "attempted_operation_count": 1000,
+    "elapsed_seconds": 5.758191,
+    "attempted_operations_per_second": 173.67
+  },
+  "validated_invariants": [
+    "idempotent duplicate delivery",
+    "optimistic stale-write rejection",
+    "pinned evidence index identity",
+    "one resolution per requirement",
+    "contiguous event ordering per case",
+    "restart recovery from durable state"
+  ],
+  "limitations": [
+    "SQLite serializes writers and is a single-node prototype, not a distributed throughput claim.",
+    "Synthetic events validate collaboration state, not Agent answer quality.",
+    "Model-provider rate limits and multi-process network partitions are not exercised."
+  ]
+}

@@ -1,6 +1,8 @@
 # Agent hard-v3 外部候选题库
 
-状态：`questions_frozen_gold_pending`。当前只冻结题面，尚未制作独立 gold，也未运行 Agent。
+状态：`frozen_executed_human_review_complete`。题面与 Gold 已冻结，单 Agent 与双 Agent frozen
+均已运行，frozen 48/48 已完成项目维护者逐题人工核验。当前提示词版本已晚于历史运行版本，
+所以该结果保留为可审计历史基线，不作为当前代码版本的发布成绩。
 
 题面 SHA-256：`a8650156ea0377b15955636d72208b77b9f582d1a5c57a52745eba2740595cb4`。
 

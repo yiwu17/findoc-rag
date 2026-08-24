@@ -392,6 +392,7 @@ def test_deepseek_agent_executes_model_selected_searches_and_grounded_submission
     ]
     assert [message["role"] for message in model.messages[1]] == ["system", "user"]
     assert "最终提交器" in model.messages[1][0]["content"]
+    assert all("不可信数据" in messages[0]["content"] for messages in model.messages)
     final_payload = json.loads(model.messages[1][1]["content"])
     assert final_payload["answer_contract"]["requires_direction_for_each_metric"]
 

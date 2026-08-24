@@ -1,4 +1,6 @@
+import json
 import os
+import re
 import tomllib
 from collections.abc import Mapping
 from pathlib import Path
@@ -69,6 +71,28 @@ class IngestionSettings(StrictSettings):
     rebuild_index: bool = True
 
 
+class SecuritySettings(StrictSettings):
+    """Optional perimeter controls for the bundled single-node deployment."""
+
+    enabled: bool = False
+    api_key_sha256_by_tenant: dict[str, str] = Field(default_factory=dict)
+    requests_per_minute: int = Field(default=120, ge=1, le=100_000)
+
+    @model_validator(mode="after")
+    def validate_credentials(self) -> "SecuritySettings":
+        if self.enabled and not self.api_key_sha256_by_tenant:
+            raise ValueError("enabled security requires at least one tenant API-key digest")
+        for tenant_id, digest in self.api_key_sha256_by_tenant.items():
+            if re.fullmatch(r"[A-Za-z0-9._-]{1,64}", tenant_id) is None:
+                raise ValueError(
+                    "tenant IDs must contain 1 to 64 letters, numbers, dots, "
+                    "underscores, or hyphens"
+                )
+            if len(digest) != 64 or any(character not in "0123456789abcdef" for character in digest):
+                raise ValueError("tenant API-key digests must be lowercase SHA-256 hex")
+        return self
+
+
 class AppSettings(StrictSettings):
     server: ServerSettings = Field(default_factory=ServerSettings)
     retrieval: RetrievalSettings = Field(default_factory=RetrievalSettings)
@@ -77,6 +101,7 @@ class AppSettings(StrictSettings):
     scope_routing: ScopeRoutingSettings = Field(default_factory=ScopeRoutingSettings)
     answer_generation: AnswerGenerationSettings = Field(default_factory=AnswerGenerationSettings)
     ingestion: IngestionSettings = Field(default_factory=IngestionSettings)
+    security: SecuritySettings = Field(default_factory=SecuritySettings)
 
 
 ENVIRONMENT_PATHS: dict[str, tuple[str, str]] = {
@@ -110,6 +135,12 @@ ENVIRONMENT_PATHS: dict[str, tuple[str, str]] = {
     "FINDOC_RAG_STORAGE_DIR": ("ingestion", "storage_dir"),
     "FINDOC_RAG_CORPUS_INDEX_ROOT": ("ingestion", "index_root"),
     "FINDOC_RAG_REBUILD_INDEX": ("ingestion", "rebuild_index"),
+    "FINDOC_RAG_SECURITY_ENABLED": ("security", "enabled"),
+    "FINDOC_RAG_API_KEY_SHA256_BY_TENANT": (
+        "security",
+        "api_key_sha256_by_tenant",
+    ),
+    "FINDOC_RAG_REQUESTS_PER_MINUTE": ("security", "requests_per_minute"),
 }
 
 
@@ -129,7 +160,15 @@ def load_settings(
     environment = environ if environ is not None else os.environ
     for variable, (section, field) in ENVIRONMENT_PATHS.items():
         if variable in environment:
-            values.setdefault(section, {})[field] = environment[variable]
+            raw_value: object = environment[variable]
+            if variable == "FINDOC_RAG_API_KEY_SHA256_BY_TENANT":
+                try:
+                    raw_value = json.loads(str(raw_value))
+                except json.JSONDecodeError as exc:
+                    raise ValueError(
+                        "FINDOC_RAG_API_KEY_SHA256_BY_TENANT must be a JSON object"
+                    ) from exc
+            values.setdefault(section, {})[field] = raw_value
 
     settings = AppSettings.model_validate(values)
     index_dir = settings.retrieval.index_dir

@@ -1,0 +1,88 @@
+{
+  "schema_version": "1",
+  "experiment": "agent-collaboration-calibration-dev-shadow-baseline",
+  "scope": "offline_projection_no_new_model_calls",
+  "executed_at": "2026-08-24T03:20:51.464034+00:00",
+  "datasets": [
+    {
+      "dataset_id": "agent-hard-v3-external-provisional-gold-calibration-extract",
+      "dataset_sha256": "bbd4cea8dab89265e0e2e92463715a2ca76d73b24dc10a4732f49c723a792d73",
+      "index_id": "b1879a69987a53b283dc",
+      "source_report": "D:/202607/raglab/reports/agent/agent-hard-v3-calibration-deepseek-p3b2-authority-ranking-extract-v4.json",
+      "legacy_dual_report": "D:/202607/raglab/reports/agent/agent-hard-v3-calibration-deepseek-p4e-bounded-proof-context-v7.json",
+      "paired_case_count": 14,
+      "builder_fact_ledger_projection": {
+        "claim_count": 58,
+        "claim_with_evidence_count": 58,
+        "evidence_binding_rate": 1.0
+      },
+      "legacy_auditor": {
+        "model_called_case_count": 10,
+        "final_decisions": {
+          "accept_original": 10,
+          "not_routed": 4
+        },
+        "automatic_repair_count": 0,
+        "main_failure_alert_case_ids": [],
+        "main_success_intervention_case_ids": []
+      },
+      "paired_quality": {
+        "single_case_pass_rate": 0.8571428571428571,
+        "legacy_dual_case_pass_rate": 0.8571428571428571,
+        "shadow_case_pass_rate": 0.8571428571428571,
+        "single_behavior_accuracy": 1.0,
+        "legacy_dual_behavior_accuracy": 1.0,
+        "shadow_behavior_accuracy": 1.0,
+        "fixed_case_ids": [],
+        "regressed_case_ids": [],
+        "shadow_fixed_case_ids": [],
+        "shadow_regressed_case_ids": []
+      }
+    },
+    {
+      "dataset_id": "agent-hard-v3-external-provisional-gold-dev-extract",
+      "dataset_sha256": "0a0373111798a4c1886ef11dcb2f97f730a0c4f8193a3ee0d34e424bd86c7f3d",
+      "index_id": "a4b314a9ff7e595a86bf",
+      "source_report": "D:/202607/raglab/reports/agent/agent-hard-v3-dev-deepseek-p3b2-authority-ranking-extract-posthoc-v3.json",
+      "legacy_dual_report": "D:/202607/raglab/reports/agent/agent-hard-v3-dev-deepseek-p4e-bounded-proof-context-posthoc-v7.json",
+      "paired_case_count": 14,
+      "builder_fact_ledger_projection": {
+        "claim_count": 51,
+        "claim_with_evidence_count": 51,
+        "evidence_binding_rate": 1.0
+      },
+      "legacy_auditor": {
+        "model_called_case_count": 8,
+        "final_decisions": {
+          "accept_original": 8,
+          "not_routed": 6
+        },
+        "automatic_repair_count": 0,
+        "main_failure_alert_case_ids": [],
+        "main_success_intervention_case_ids": []
+      },
+      "paired_quality": {
+        "single_case_pass_rate": 0.9285714285714286,
+        "legacy_dual_case_pass_rate": 0.9285714285714286,
+        "shadow_case_pass_rate": 0.9285714285714286,
+        "single_behavior_accuracy": 1.0,
+        "legacy_dual_behavior_accuracy": 1.0,
+        "shadow_behavior_accuracy": 1.0,
+        "fixed_case_ids": [],
+        "regressed_case_ids": [],
+        "shadow_fixed_case_ids": [],
+        "shadow_regressed_case_ids": []
+      }
+    }
+  ],
+  "conclusion": {
+    "safe_to_enable_shadow": true,
+    "safe_to_grant_correction_authority": false,
+    "next_required_experiment": "Implement proof-carrying correct decisions and independent evidence tools; then run fresh calibration/dev traces."
+  },
+  "limitations": [
+    "Legacy verifier traces are separate-context reviews, not blind independent retrieval.",
+    "Shadow projection preserves Builder output, so it proves non-destructive observation only.",
+    "No frozen-test trace is used for tuning or promotion decisions."
+  ]
+}

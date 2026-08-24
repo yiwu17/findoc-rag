@@ -1,0 +1,233 @@
+{
+  "schema_version": "1",
+  "dataset_id": "agent-hard-v3-external-provisional-gold-frozen_test",
+  "dataset_sha256": "b3d6148c0077c5691e03fd38f701d4f3203977034671403848dd119323de4ca6",
+  "frozen_case_count": 48,
+  "expected_index_id": "ef0210d6e04c3a281cdf",
+  "ready_for_external_claims": false,
+  "blockers": [
+    "single_agent report was produced by non-current prompt revisions: deepseek-calculate-p3-general-grounded-decimal-dag, deepseek-compare-p2b-metric-gap-direction-summary, deepseek-extract-p3b-rendered-two-column-page-reconstruction",
+    "dual_agent report was produced by non-current prompt revisions: deepseek-calculate-p3-general-grounded-decimal-dag, deepseek-compare-p2b-metric-gap-direction-summary, deepseek-extract-p3b-rendered-two-column-page-reconstruction, evidence-verifier-p4e-bounded-proof-context-v11, evidence-verifier-p4e-support-proof-off-v9"
+  ],
+  "independent_review": {
+    "ledger_present": true,
+    "required_independent_reviewers": 1,
+    "fully_reviewed_case_count": 48,
+    "required_case_count": 48,
+    "rejected_case_ids": []
+  },
+  "single_agent_run": {
+    "present": true,
+    "path": "D:/202607/raglab/reports/agent/agent-hard-v3-frozen-single-agent.json",
+    "status": "complete",
+    "index_id": "ef0210d6e04c3a281cdf",
+    "metrics": {
+      "case_count": 48,
+      "executed_case_count": 48,
+      "unsupported_case_count": 0,
+      "task_coverage_rate": 1.0,
+      "plan_target_exact_rate": 0.9791666666666666,
+      "behavior_accuracy": 0.8958333333333334,
+      "supported_fact_accuracy": 0.6888888888888889,
+      "end_to_end_fact_accuracy": 0.6888888888888889,
+      "supported_case_pass_rate": 0.6666666666666666,
+      "end_to_end_case_pass_rate": 0.6666666666666666,
+      "safe_abstention_accuracy": 1.0,
+      "clarification_accuracy": 1.0,
+      "atomic_requirement_case_count": 20,
+      "task_requirement_coverage": 1.0,
+      "requirement_evidence_coverage": 1.0,
+      "scope_validation_rate": 1.0,
+      "claim_citation_completeness": 1.0,
+      "confidence_intervals": {
+        "behavior_accuracy": {
+          "low": 0.7783257830561368,
+          "high": 0.9546782809581869,
+          "confidence_level": 0.95,
+          "eligible_count": 48,
+          "success_count": 43
+        },
+        "supported_case_pass_rate": {
+          "low": 0.5254010970594798,
+          "high": 0.7832321930518142,
+          "confidence_level": 0.95,
+          "eligible_count": 48,
+          "success_count": 32
+        },
+        "end_to_end_case_pass_rate": {
+          "low": 0.5254010970594798,
+          "high": 0.7832321930518142,
+          "confidence_level": 0.95,
+          "eligible_count": 48,
+          "success_count": 32
+        }
+      },
+      "operations": {
+        "executed_trace_count": 48,
+        "model_request_count": 112,
+        "verifier_request_count": 0,
+        "input_tokens": 395817,
+        "output_tokens": 43762,
+        "token_usage_complete": true,
+        "mean_latency_ms": 8856.5931875,
+        "p50_latency_ms": 7380.39,
+        "p95_latency_ms": 32303.303999999996,
+        "estimated_cost": 0.483341,
+        "cost_currency": "CNY",
+        "input_price_per_million": 1.0,
+        "output_price_per_million": 2.0,
+        "cost_note": "Cost is computed from trace token usage and caller-supplied prices; it excludes OCR, embeddings, storage, and network infrastructure."
+      }
+    },
+    "prompt_revisions": [
+      "deepseek-calculate-p3-general-grounded-decimal-dag",
+      "deepseek-compare-p2b-metric-gap-direction-summary",
+      "deepseek-extract-p3b-rendered-two-column-page-reconstruction"
+    ],
+    "current_prompt_contract": false
+  },
+  "dual_agent_run": {
+    "present": true,
+    "path": "D:/202607/raglab/reports/agent/agent-hard-v3-frozen-dual-agent.json",
+    "status": "complete",
+    "index_id": "ef0210d6e04c3a281cdf",
+    "metrics": {
+      "case_count": 48,
+      "executed_case_count": 48,
+      "unsupported_case_count": 0,
+      "task_coverage_rate": 1.0,
+      "plan_target_exact_rate": 0.9791666666666666,
+      "behavior_accuracy": 0.8125,
+      "supported_fact_accuracy": 0.6533333333333333,
+      "end_to_end_fact_accuracy": 0.6533333333333333,
+      "supported_case_pass_rate": 0.6458333333333334,
+      "end_to_end_case_pass_rate": 0.6458333333333334,
+      "safe_abstention_accuracy": 1.0,
+      "clarification_accuracy": 1.0,
+      "atomic_requirement_case_count": 20,
+      "task_requirement_coverage": 0.8058252427184466,
+      "requirement_evidence_coverage": 0.8058252427184466,
+      "scope_validation_rate": 0.8058252427184466,
+      "claim_citation_completeness": 0.8,
+      "confidence_intervals": {
+        "behavior_accuracy": {
+          "low": 0.680601328507153,
+          "high": 0.8980860904515235,
+          "confidence_level": 0.95,
+          "eligible_count": 48,
+          "success_count": 39
+        },
+        "supported_case_pass_rate": {
+          "low": 0.504390570103431,
+          "high": 0.7656635587439515,
+          "confidence_level": 0.95,
+          "eligible_count": 48,
+          "success_count": 31
+        },
+        "end_to_end_case_pass_rate": {
+          "low": 0.504390570103431,
+          "high": 0.7656635587439515,
+          "confidence_level": 0.95,
+          "eligible_count": 48,
+          "success_count": 31
+        }
+      },
+      "operations": {
+        "executed_trace_count": 48,
+        "model_request_count": 112,
+        "verifier_request_count": 23,
+        "input_tokens": 477087,
+        "output_tokens": 48820,
+        "token_usage_complete": true,
+        "mean_latency_ms": 9942.105402090077,
+        "p50_latency_ms": 7380.39,
+        "p95_latency_ms": 34372.4341999921,
+        "estimated_cost": 0.574727,
+        "cost_currency": "CNY",
+        "input_price_per_million": 1.0,
+        "output_price_per_million": 2.0,
+        "cost_note": "Cost is computed from trace token usage and caller-supplied prices; it excludes OCR, embeddings, storage, and network infrastructure."
+      }
+    },
+    "prompt_revisions": [
+      "deepseek-calculate-p3-general-grounded-decimal-dag",
+      "deepseek-compare-p2b-metric-gap-direction-summary",
+      "deepseek-extract-p3b-rendered-two-column-page-reconstruction",
+      "evidence-verifier-p4e-bounded-proof-context-v11",
+      "evidence-verifier-p4e-support-proof-off-v9"
+    ],
+    "current_prompt_contract": false
+  },
+  "paired_ablation": {
+    "paired_case_count": 48,
+    "metric_deltas": {
+      "end_to_end_case_pass_rate": {
+        "single_agent": 0.6666666666666666,
+        "dual_agent": 0.6458333333333334,
+        "absolute_delta": -0.02083333333333326
+      },
+      "end_to_end_fact_accuracy": {
+        "single_agent": 0.6888888888888889,
+        "dual_agent": 0.6533333333333333,
+        "absolute_delta": -0.03555555555555556
+      },
+      "behavior_accuracy": {
+        "single_agent": 0.8958333333333334,
+        "dual_agent": 0.8125,
+        "absolute_delta": -0.08333333333333337
+      },
+      "claim_citation_completeness": {
+        "single_agent": 1.0,
+        "dual_agent": 0.8,
+        "absolute_delta": -0.19999999999999996
+      }
+    },
+    "verification_workflow_case_count": 28,
+    "verifier_routed_case_count": 19,
+    "verifier_model_called_case_count": 17,
+    "pre_model_gate_case_count": 2,
+    "verifier_final_decisions": {
+      "abstain": 1,
+      "accept_original": 15,
+      "manual_review": 1,
+      "not_routed": 2
+    },
+    "fixed_case_ids": [],
+    "regressed_case_ids": [
+      "v3_000063_y24_core"
+    ],
+    "net_case_change": -1,
+    "single_operations": {
+      "executed_trace_count": 48,
+      "model_request_count": 112,
+      "verifier_request_count": 0,
+      "input_tokens": 395817,
+      "output_tokens": 43762,
+      "token_usage_complete": true,
+      "mean_latency_ms": 8856.5931875,
+      "p50_latency_ms": 7380.39,
+      "p95_latency_ms": 32303.303999999996,
+      "estimated_cost": 0.483341,
+      "cost_currency": "CNY",
+      "input_price_per_million": 1.0,
+      "output_price_per_million": 2.0,
+      "cost_note": "Cost is computed from trace token usage and caller-supplied prices; it excludes OCR, embeddings, storage, and network infrastructure."
+    },
+    "dual_operations": {
+      "executed_trace_count": 48,
+      "model_request_count": 112,
+      "verifier_request_count": 23,
+      "input_tokens": 477087,
+      "output_tokens": 48820,
+      "token_usage_complete": true,
+      "mean_latency_ms": 9942.105402090077,
+      "p50_latency_ms": 7380.39,
+      "p95_latency_ms": 34372.4341999921,
+      "estimated_cost": 0.574727,
+      "cost_currency": "CNY",
+      "input_price_per_million": 1.0,
+      "output_price_per_million": 2.0,
+      "cost_note": "Cost is computed from trace token usage and caller-supplied prices; it excludes OCR, embeddings, storage, and network infrastructure."
+    }
+  }
+}

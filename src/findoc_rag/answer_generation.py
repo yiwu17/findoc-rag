@@ -7,6 +7,7 @@ from typing import Literal, Protocol
 import httpx
 from pydantic import BaseModel, Field
 
+from findoc_rag.document_security import UNTRUSTED_EVIDENCE_INSTRUCTION
 from findoc_rag.documents.models import StructuredTableCell
 from findoc_rag.indexing import SearchHit
 from findoc_rag.provider_credentials import resolve_provider_api_key
@@ -878,7 +879,14 @@ class GroundedAnswerGenerator:
             "model": self.model,
             "temperature": 0,
             "messages": [
-                {"role": "system", "content": "你是严谨的财务报告问答助手。只能依据证据回答，并使用[1]、[2]格式引用；证据不足时明确拒答。"},
+                {
+                    "role": "system",
+                    "content": (
+                        "你是严谨的财务报告问答助手。只能依据证据回答，并使用[1]、[2]"
+                        "格式引用；证据不足时明确拒答。"
+                        + UNTRUSTED_EVIDENCE_INSTRUCTION
+                    ),
+                },
                 {"role": "user", "content": f"问题：{query}\n\n证据：\n{context}"},
             ],
         }

@@ -1,10 +1,12 @@
-# FinDocRAG 面试说明
+# FinDoc Agent 面试说明
 
 > 简历/面试速查：分阶段成果、可写进简历的量化指标与口径边界见 [phase-summaries-zh.md](./phase-summaries-zh.md)。
 
 ## 一句话介绍
 
-FinDocRAG 是面向中国上市公司年报的结构感知、可追溯 RAG 系统。系统不只返回答案，还记录 PDF 处理过程、证据来自哪个切片、检索用了哪个版本、引用了哪段原文、以及失败的原因，支持离线评测与持续优化。
+FinDoc Agent 是面向中国上市公司年报的证据优先双 Agent 系统：Evidence Builder 生成携带来源的
+原子事实账本，Blind Claim Auditor 独立重新取证并提交可修复反证，确定性 Resolver 逐事实裁决；
+检索、OCR、表格结构与 Decimal 计算是它们的本地工具，而不是项目本身的产品定义。
 
 > 这份文档面向面试场景，会用行业术语。术语的白话解释见 [术语表](../glossary-zh.md)。
 
@@ -18,7 +20,8 @@ FinDocRAG 是面向中国上市公司年报的结构感知、可追溯 RAG 系�
 6. **Index-bound 表格证据**：五类表型作为独立 sidecar 与 index / snapshot / chunk SHA 绑定，检索命中后才注入；不靠改写冻结 chunk 获得提升。
 7. **可观测**：保存问句、候选结果、最终证据、调用链、处理问题和实验配置，错误能定位到 PDF 解析、切片、召回、结构路由、重排还是生成。
 8. **三条赛道的生成评测**：同一批冻结题分别跑"直接给正确证据""走真实检索""混入干扰"三种上下文；48 题拆成 120 个原子事实，用 53 个真实年报干扰段落测错公司、错期间、错口径、证据不全和因果硬凑。最终同一 migration / index / code fingerprint 下三轨 strict 与行为均 1.0，远程错误率 0。
-9. **Agent-ready 契约**：query outcome、route/filter、capabilities、claim→citation、index-bound evidence resolve 与上传状态机全部可机读；无模型时明确 `evidence_only`，写语料默认关闭。
+9. **双 Agent 不是概念图**：旧 Verifier 的 frozen 配对是负优化；新协议改成 Evidence Builder、Blind Auditor、一次 Builder 回应和确定性 Resolver。受控 fault 10/10 修复，高并发 225/225 任务完成，但自然集仍 0 fixed，自动纠错保持关闭。
+10. **可部署边界**：query outcome、claim→citation、持久化上传队列、token 哈希认证、租户隔离、限流、取消与重试均有接口和回归测试。
 
 ## 技术路线
 
@@ -26,8 +29,10 @@ FinDocRAG 是面向中国上市公司年报的结构感知、可追溯 RAG 系�
 年报发现 / 下载 → 来源清单 → PDF 解析成中间表示（带页码坐标）
 → 按结构切片 → 关键词检索（+ 语义检索，当前默认关闭）
 → 公司 / 报告年份 / 事实期间 / 口径路由 → 自适应候选池
-→ index-bound 结构表格证据路由 → 确定性财务勾稽或大模型回答
-→ claim-citation + 调用链 → 三条赛道评测与失败归因
+→ Evidence Builder 规划并提交 proof-carrying 事实账本
+→ Case Board 租约任务 → Blind Claim Auditor 独立取证
+→ 有争议时 Builder 回应一次 → 确定性 Resolver
+→ claim-citation + 完整事件轨迹 → 正常集/fault/并发/holdout 配对评测
 ```
 
 ## 面试回答要点
@@ -58,15 +63,46 @@ FinDocRAG 是面向中国上市公司年报的结构感知、可追溯 RAG 系�
 
 每次实验固定数据集、migration/index、配置和代码指纹。检索侧记录 Recall / Precision / MRR / NDCG，生成侧记录事实、单位、引用、行为和语义指标。数据门禁会验证"这个数值确实出现在绑定的原文引用里"；错索引直接失败，远程部分请求失败也不能用残缺均值冒充成功。改动前后做逐题配对并列出 fixed / regressed，而不是只展示成功案例。
 
+### 双 Agent 到底有没有用？
+
+有用，但要把“哪方面有用”说清楚：
+
+- **自然正确率**：目前还不能证明有用。旧 Verifier 在 frozen 上 66.7%→64.6%，是负优化；新
+  协议在正常 calibration/dev 上 0 fixed / 0 regressed，只证明没有继续误杀。
+- **错误修复能力**：有用。Blind Auditor 在 Builder 不知情的情况下，对 10 个 claim-only 数值
+  fault 全部检出；Builder 接受 10 次，Resolver 修复 10 次，整例全部恢复通过。
+- **工程可靠性**：有用。两个 Agent 通过 Case Board 和 Evidence Index 协作，100 case、16 worker
+  的重复投递/崩溃实验中 225/225 任务完成，没有重复 Resolution、跨 index 或事件丢失。
+
+所以当前决策不是“删掉 Agent 2”，也不是“所有请求都调用 Agent 2”，而是保留双 Agent 架构，
+只在高风险事实或抽样审计时路由 Agent 2，并在新 holdout 证明 `fixed > regressed` 前关闭自动改写。
+
+面试时可直接回答：
+
+> 双 Agent 在这个项目里有用，但现在证明的是可修复性和协作可靠性，不是自然题准确率提升。
+> 第一版 Verifier 是负优化，我没有隐藏结果，而是把第二个 Agent 改成 blind independent retrieval，
+> 要求它发现错误时直接给修正版 claim 和 citation，再由确定性 Resolver 裁决。新协议对 10 个受控
+> 数值错误实现 10/10 修复，并通过 100 case、16 worker 的故障并发测试；但自然集仍 0 fixed，
+> 所以自动纠错没有开启。这个项目真正体现的是我知道多 Agent 什么时候该用、怎么验证，而不是
+> 为了架构图硬加一个模型。
+
 ## 90 秒介绍模板
 
-"我做的是 FinDocRAG，一个针对中国上市公司年报的可追溯 RAG。难点不在调大模型，而在中文复杂 PDF 的结构恢复、跨页表格、公司和年份混淆，以及怎么证明答案真的有证据支持。我把 PDF 转成带页码和坐标的中间表示，按结构切片，然后建了关键词、语义和加权融合三条检索路。
+"我做的是一个面向上市公司年报的证据优先双 Agent 系统。Agent 1 会把任务拆成原子事实，调用
+检索、PDF 页面、结构化表格和 Decimal 计算工具，输出带来源的事实账本；Agent 2 不看它的推理
+过程，而是围绕同一 requirement 独立重新取证，发现错误时直接提交修正版 claim 和 citation。
+两者只通过 Case Board 事件和 Evidence Index 通信，最后由确定性 Resolver 裁决，不是两个模型
+互相聊天。
 
-有意思的是评测把我的直觉推翻了：融合在我的数据上是负优化，语义检索只在股票代码这类短问句上有用，所以默认策略我改回了纯关键词检索——这个判断有权重扫描的完整数据支撑。
+我最开始用 48 题 frozen 做“主 Agent + Verifier”配对，结果单 Agent 整例通过 66.7%，双 Agent
+只有 64.6%，增加约 19% 成本却 0 修复、1 回退。于是我没有继续增加辩论轮数，而是把第二个
+Agent 改成 blind independent retrieval，让它必须携带可采用的反证，并允许 Builder 只回应一次。
+新协议在正常 calibration/dev 上 0 误修，在 10 个受控数值 fault 上 10/10 修复；100 case、16
+worker 的重复投递和崩溃实验中 225/225 个任务完成、0 个状态不变量错误。
 
-生成评测也不是只看一条答案：48 个问题拆成 120 个原子事实，分别跑'直接给正确证据''走真实检索''混入 53 个真实干扰段落'三条赛道。复杂表格用 157 个 cell 的冻结尺子单独测，从 92 个命中做到 154 个命中，同时把 Precision 拉到 98.1%。
-
-最后我把 PDF IR、index-bound 表格 sidecar、schema-aware 路由、年份/合并母公司口径和财务勾稽接成同一条生产与评测共用链路。最终三轨在同一个 migration、索引和代码指纹下 strict 与行为都达到 1.0，Retrieved 37/37 正确证据完整，远程错误率 0。这个满分只代表当前两家公司一年冻结集；RAGAS 还是 DeepSeek 自评，下一步是不同 provider 独立 judge 和整份新文档盲测。"
+但我不会说“双 Agent 已经更准”：自然集仍然 0 个真实修复，fault 类型也只有数值扰动，网页/API
+还没有默认启用新闭环。下一步要扩展单位、符号、年份、主体和口径 fault，再预注册新 holdout；
+只有 fixed 大于 regressed，才打开自动修正。"
 
 ## 当前结果与边界
 
@@ -81,5 +117,8 @@ FinDocRAG 是面向中国上市公司年报的结构感知、可追溯 RAG 系�
 - 历史最佳到最终满分之间包含 migration、路由、sidecar、候选预算、财务勾稽和 runner 修复，不能包装成单变量因果提升
 - 旧 32 题的 DeepSeek 分数不代表新版 48 题的数据，不能搬过来用
 - 指标用于工程迭代，不宣称通用 SOTA
+- 首次旧 Verifier frozen 对照是负优化；新协议只证明受控 fault 可修和并发协议正确，自然集仍
+  不能讲“双 Agent 更准”
+- 新 Case Board 尚未接成网页/API 默认路径；SQLite 结果不等于分布式生产吞吐
 
 主动说边界比被问出来强。这些限制本身也是可讲的内容——知道自己的数字在什么条件下成立，是工程能力的一部分。

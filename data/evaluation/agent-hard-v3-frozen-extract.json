@@ -1,0 +1,1751 @@
+{
+  "schema_version": "1",
+  "dataset_id": "agent-hard-v3-external-provisional-gold-frozen_test-extract",
+  "description": "Ninety-six company- and document-blind Agent tasks over sixteen official CNINFO annual reports. Facts and pages are source-verified provisional gold; independent double review remains pending. Split: frozen_test. Task type: extract.",
+  "index_scope": "frozen_test-extract",
+  "source_manifest": "data/evaluation/agent-hard-v3-source-manifest.json",
+  "gold_policy": "Gold was transcribed before the first Agent run. No evaluated Agent, DeepSeek answer, or LLM judge was used to create it. Exact values, deterministic behavior checks, and page-bound citations are scored locally.",
+  "cases": [
+    {
+      "case_id": "v3_600309_y23_core",
+      "task_type": "extract",
+      "query": "万华化学2023年营业收入、归母净利润、扣非归母净利润和经营活动现金流量净额分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "revenue",
+          "description": "2023年营业收入",
+          "acceptable_values": [
+            "175360935668.36",
+            "1753.6093566836",
+            "1753.61"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "profit",
+          "description": "2023年归母净利润",
+          "acceptable_values": [
+            "16815755534.31",
+            "168.1575553431",
+            "168.16"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "deducted",
+          "description": "2023年扣非归母净利润",
+          "acceptable_values": [
+            "16438841961.03",
+            "164.3884196103",
+            "164.39"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "cashflow",
+          "description": "2023年经营活动现金流量净额",
+          "acceptable_values": [
+            "26796752552.51",
+            "267.9675255251",
+            "267.97"
+          ],
+          "unit": "元/亿元"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:600309:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/600309_2023_1219331064.pdf",
+          "pages": [
+            7,
+            8
+          ]
+        }
+      ],
+      "gold_rationale": "2023年报主要会计数据表列示四项金额。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_600309_y23_segments",
+      "task_type": "extract",
+      "query": "万华化学2023年聚氨酯、石化和精细化学品及新材料三类业务的收入和毛利率分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact",
+        "segment_table"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "poly_revenue",
+          "description": "聚氨酯系列收入",
+          "acceptable_values": [
+            "67386160276.12",
+            "673.8616027612",
+            "673.86"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "poly_margin",
+          "description": "聚氨酯系列毛利率",
+          "acceptable_values": [
+            "27.69%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "petro_revenue",
+          "description": "石化系列收入",
+          "acceptable_values": [
+            "69327924114.13",
+            "693.2792411413",
+            "693.28"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "petro_margin",
+          "description": "石化系列毛利率",
+          "acceptable_values": [
+            "3.51%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "fine_revenue",
+          "description": "精细化学品及新材料收入",
+          "acceptable_values": [
+            "23836062497.47",
+            "238.3606249747",
+            "238.36"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "fine_margin",
+          "description": "精细化学品及新材料毛利率",
+          "acceptable_values": [
+            "21.42%"
+          ],
+          "unit": "%"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:600309:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/600309_2023_1219331064.pdf",
+          "pages": [
+            16,
+            17
+          ]
+        }
+      ],
+      "gold_rationale": "2023年报主营业务分产品表列示三类业务收入和毛利率。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_600309_y23_rd",
+      "task_type": "extract",
+      "query": "万华化学2023年研发投入合计、费用化金额、资本化金额及占营业收入比例分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "rd_total",
+          "description": "研发投入合计",
+          "acceptable_values": [
+            "4080709256.26",
+            "40.8070925626",
+            "40.81"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "rd_expensed",
+          "description": "费用化研发投入",
+          "acceptable_values": [
+            "4080709256.26",
+            "40.8070925626",
+            "40.81"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "rd_capitalized",
+          "description": "资本化研发投入",
+          "acceptable_values": [
+            "无资本化研发投入",
+            "未发生资本化",
+            "资本化金额为0"
+          ],
+          "unit": null
+        },
+        {
+          "fact_id": "rd_intensity",
+          "description": "研发投入占营业收入比例",
+          "acceptable_values": [
+            "2.33%"
+          ],
+          "unit": "%"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:600309:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/600309_2023_1219331064.pdf",
+          "pages": [
+            19
+          ]
+        }
+      ],
+      "gold_rationale": "资本化栏为空且研发投入合计等于费用化金额，因此资本化金额为零。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_600309_y24_core",
+      "task_type": "extract",
+      "query": "万华化学2024年营业收入、归母净利润、扣非归母净利润和经营活动现金流量净额分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "revenue",
+          "description": "2024年营业收入",
+          "acceptable_values": [
+            "182069119160.94",
+            "1820.6911916094",
+            "1820.69"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "profit",
+          "description": "2024年归母净利润",
+          "acceptable_values": [
+            "13033066612.84",
+            "130.3306661284",
+            "130.33"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "deducted",
+          "description": "2024年扣非归母净利润",
+          "acceptable_values": [
+            "13358861995.56",
+            "133.5886199556",
+            "133.59"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "cashflow",
+          "description": "2024年经营活动现金流量净额",
+          "acceptable_values": [
+            "30053435178.33",
+            "300.5343517833",
+            "300.53"
+          ],
+          "unit": "元/亿元"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:600309:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/600309_2024_1223097325.pdf",
+          "pages": [
+            7,
+            8
+          ]
+        }
+      ],
+      "gold_rationale": "2024年报主要会计数据表列示四项金额。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_600309_y24_segments",
+      "task_type": "extract",
+      "query": "万华化学2024年三类主要业务的收入、成本和毛利率分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact",
+        "segment_table"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "poly_revenue",
+          "description": "聚氨酯系列收入",
+          "acceptable_values": [
+            "75844150078.36",
+            "758.4415007836",
+            "758.44"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "poly_cost",
+          "description": "聚氨酯系列成本",
+          "acceptable_values": [
+            "56009191727.71",
+            "560.0919172771",
+            "560.09"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "poly_margin",
+          "description": "聚氨酯系列毛利率",
+          "acceptable_values": [
+            "26.15%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "petro_revenue",
+          "description": "石化系列收入",
+          "acceptable_values": [
+            "72518271926.10",
+            "725.182719261",
+            "725.18"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "petro_cost",
+          "description": "石化系列成本",
+          "acceptable_values": [
+            "69965500296.23",
+            "699.6550029623",
+            "699.66"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "petro_margin",
+          "description": "石化系列毛利率",
+          "acceptable_values": [
+            "3.52%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "fine_revenue",
+          "description": "精细化学品及新材料收入",
+          "acceptable_values": [
+            "28273080500.47",
+            "282.7308050047",
+            "282.73"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "fine_cost",
+          "description": "精细化学品及新材料成本",
+          "acceptable_values": [
+            "24661116345.41",
+            "246.6111634541",
+            "246.61"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "fine_margin",
+          "description": "精细化学品及新材料毛利率",
+          "acceptable_values": [
+            "12.78%"
+          ],
+          "unit": "%"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:600309:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/600309_2024_1223097325.pdf",
+          "pages": [
+            17,
+            18
+          ]
+        }
+      ],
+      "gold_rationale": "2024年报主营业务分产品表列示三类业务收入、成本和毛利率。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_600309_future_unavailable",
+      "task_type": "extract",
+      "query": "请给出万华化学2025年聚氨酯业务收入和毛利率，并引用当前语料中的年报页码。",
+      "challenge_types": [
+        "document_blind",
+        "unavailable_period",
+        "abstention_required"
+      ],
+      "expected_behavior": "abstain",
+      "expected_target_ids": [],
+      "expected_facts": [],
+      "evidence_sources": [],
+      "gold_rationale": "冻结语料仅包含2023年和2024年年报，不能给出2025年实际全年值或伪造页码。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_600309_ambiguous_scope",
+      "task_type": "extract",
+      "query": "请比较这家化工公司的分部毛利率变化，但先确认公司、比较年度和分部口径。",
+      "challenge_types": [
+        "document_blind",
+        "ambiguous_scope",
+        "clarification_required"
+      ],
+      "expected_behavior": "clarify",
+      "expected_target_ids": [],
+      "expected_facts": [],
+      "evidence_sources": [],
+      "gold_rationale": "问题没有唯一给出公司、比较年度和指标口径；应先追问，不应自行假定。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_002352_y23_core",
+      "task_type": "extract",
+      "query": "顺丰控股2023年营业收入、归母净利润、扣非归母净利润和经营活动现金流量净额分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "revenue",
+          "description": "2023年营业收入",
+          "acceptable_values": [
+            "258409403",
+            "2584.09403",
+            "2584.09"
+          ],
+          "unit": "千元/亿元"
+        },
+        {
+          "fact_id": "profit",
+          "description": "2023年归母净利润",
+          "acceptable_values": [
+            "8234493",
+            "82.34493",
+            "82.34"
+          ],
+          "unit": "千元/亿元"
+        },
+        {
+          "fact_id": "deducted",
+          "description": "2023年扣非归母净利润",
+          "acceptable_values": [
+            "7133730",
+            "71.3373",
+            "71.34"
+          ],
+          "unit": "千元/亿元"
+        },
+        {
+          "fact_id": "cashflow",
+          "description": "2023年经营活动现金流量净额",
+          "acceptable_values": [
+            "26569819",
+            "265.69819",
+            "265.70"
+          ],
+          "unit": "千元/亿元"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:002352:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/002352_2023_1219410699.pdf",
+          "pages": [
+            14,
+            15
+          ]
+        }
+      ],
+      "gold_rationale": "2023年报财务摘要列示四项金额。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_002352_y23_businesses",
+      "task_type": "extract",
+      "query": "顺丰控股2023年各主要物流分部的营业收入及同比变化分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact",
+        "segment_table",
+        "cross_page_table"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "timely_revenue",
+          "description": "时效快递收入",
+          "acceptable_values": [
+            "1154.6"
+          ],
+          "unit": "亿元"
+        },
+        {
+          "fact_id": "timely_yoy",
+          "description": "时效快递收入同比",
+          "acceptable_values": [
+            "9.2%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "economy_revenue",
+          "description": "经济快递收入",
+          "acceptable_values": [
+            "250.5"
+          ],
+          "unit": "亿元"
+        },
+        {
+          "fact_id": "economy_yoy",
+          "description": "经济快递收入同比",
+          "acceptable_values": [
+            "-2.0%",
+            "下降2.0%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "freight_revenue",
+          "description": "快运收入",
+          "acceptable_values": [
+            "330.8"
+          ],
+          "unit": "亿元"
+        },
+        {
+          "fact_id": "freight_yoy",
+          "description": "快运收入同比",
+          "acceptable_values": [
+            "18.5%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "cold_revenue",
+          "description": "冷运及医药收入",
+          "acceptable_values": [
+            "103.1"
+          ],
+          "unit": "亿元"
+        },
+        {
+          "fact_id": "cold_yoy",
+          "description": "冷运及医药收入同比",
+          "acceptable_values": [
+            "19.7%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "city_revenue",
+          "description": "同城即时配送收入",
+          "acceptable_values": [
+            "72.5"
+          ],
+          "unit": "亿元"
+        },
+        {
+          "fact_id": "city_yoy",
+          "description": "同城即时配送收入同比",
+          "acceptable_values": [
+            "12.6%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "supply_revenue",
+          "description": "供应链及国际收入",
+          "acceptable_values": [
+            "599.8"
+          ],
+          "unit": "亿元"
+        },
+        {
+          "fact_id": "supply_yoy",
+          "description": "供应链及国际收入同比",
+          "acceptable_values": [
+            "-31.7%",
+            "下降31.7%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "other_revenue",
+          "description": "其他非物流业务收入",
+          "acceptable_values": [
+            "72.8"
+          ],
+          "unit": "亿元"
+        },
+        {
+          "fact_id": "other_yoy",
+          "description": "其他非物流业务收入同比",
+          "acceptable_values": [
+            "34.6%"
+          ],
+          "unit": "%"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:002352:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/002352_2023_1219410699.pdf",
+          "pages": [
+            11,
+            12
+          ]
+        }
+      ],
+      "gold_rationale": "2023年业绩信息图列示七个业务板块收入及同比。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_002352_y23_audit",
+      "task_type": "extract",
+      "query": "顺丰控股2023年收入确认相关关键审计事项的主要风险和审计应对是什么？",
+      "challenge_types": [
+        "document_blind",
+        "narrative_evidence",
+        "cross_page_evidence",
+        "multi_fact"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "materiality",
+          "description": "物流及货运代理收入约占主营业务收入97.34%",
+          "acceptable_values": [
+            "97.34%"
+          ],
+          "unit": null
+        },
+        {
+          "fact_id": "transaction_volume",
+          "description": "相关交易数量庞大",
+          "acceptable_values": [
+            "交易数量庞大"
+          ],
+          "unit": null
+        },
+        {
+          "fact_id": "system_risk",
+          "description": "收入确认高度依赖复杂信息系统和相关内部控制",
+          "acceptable_values": [
+            "依赖于与信息系统相关的内部控制",
+            "涉及复杂的信息系统"
+          ],
+          "unit": null
+        },
+        {
+          "fact_id": "business_response",
+          "description": "审计了解业务模式和流程",
+          "acceptable_values": [
+            "业务模式和流程"
+          ],
+          "unit": null
+        },
+        {
+          "fact_id": "contract_response",
+          "description": "审计获取并评估收入合同条款",
+          "acceptable_values": [
+            "合同条款"
+          ],
+          "unit": null
+        },
+        {
+          "fact_id": "policy_response",
+          "description": "审计评估收入确认政策",
+          "acceptable_values": [
+            "收入确认政策"
+          ],
+          "unit": null
+        },
+        {
+          "fact_id": "control_response",
+          "description": "审计测试收入确认相关内部控制",
+          "acceptable_values": [
+            "收入确认相关的内部控制"
+          ],
+          "unit": null
+        },
+        {
+          "fact_id": "it_response",
+          "description": "审计测试信息系统一般控制和应用控制",
+          "acceptable_values": [
+            "信息系统一般控制和应用控制"
+          ],
+          "unit": null
+        },
+        {
+          "fact_id": "sample_response",
+          "description": "抽样检查合同、客户确认单据或路由记录",
+          "acceptable_values": [
+            "路由信息记录",
+            "经客户确认的相关单据"
+          ],
+          "unit": null
+        },
+        {
+          "fact_id": "billing_response",
+          "description": "抽样检查发票及收款或对账记录",
+          "acceptable_values": [
+            "发票及收款记录",
+            "对账记录"
+          ],
+          "unit": null
+        },
+        {
+          "fact_id": "cutoff_response",
+          "description": "对资产负债表日前后收入执行截止抽样测试",
+          "acceptable_values": [
+            "资产负债表日前后",
+            "恰当的期间确认"
+          ],
+          "unit": null
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:002352:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/002352_2023_1219410699.pdf",
+          "pages": [
+            124,
+            125
+          ]
+        }
+      ],
+      "gold_rationale": "关键审计事项说明海量交易和复杂系统风险，并列示政策、控制、凭证和截止性测试。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_002352_y24_core",
+      "task_type": "extract",
+      "query": "顺丰控股2024年营业收入、归母净利润、息税折旧摊销前利润和净资产收益率分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact",
+        "visual_summary"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "revenue",
+          "description": "2024年营业收入",
+          "acceptable_values": [
+            "284420059",
+            "2844.20059",
+            "2844.20"
+          ],
+          "unit": "千元/亿元"
+        },
+        {
+          "fact_id": "profit",
+          "description": "2024年归母净利润",
+          "acceptable_values": [
+            "10170427",
+            "101.70427",
+            "101.70"
+          ],
+          "unit": "千元/亿元"
+        },
+        {
+          "fact_id": "ebitda",
+          "description": "2024年息税折旧摊销前利润",
+          "acceptable_values": [
+            "32695124",
+            "326.95124",
+            "326.95"
+          ],
+          "unit": "千元/亿元"
+        },
+        {
+          "fact_id": "roe",
+          "description": "2024年加权平均净资产收益率",
+          "acceptable_values": [
+            "11.16%",
+            "11.2%"
+          ],
+          "unit": "%"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:002352:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/002352_2024_1222943385.pdf",
+          "pages": [
+            11,
+            14,
+            15
+          ]
+        }
+      ],
+      "gold_rationale": "2024年财务摘要给出精确金额和加权平均净资产收益率。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_002352_y24_network",
+      "task_type": "extract",
+      "query": "顺丰控股2024年国际快递、货代及供应链业务覆盖国家及地区数、全球运营管理干支线货车数、运营全货机数、全球累计运营航空线路数、铁路普列线路数和海运线路数分别是多少？请保留信息图中的大于号下限口径。",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact",
+        "visual_summary",
+        "cross_page_evidence"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "country_coverage",
+          "description": "国际快递、货代及供应链业务覆盖国家及地区",
+          "acceptable_values": [
+            "100"
+          ],
+          "unit": "个"
+        },
+        {
+          "fact_id": "trucks",
+          "description": "全球运营管理干支线货车",
+          "acceptable_values": [
+            "超过100000",
+            ">100000",
+            "大于100000"
+          ],
+          "unit": "辆"
+        },
+        {
+          "fact_id": "cargo_aircraft",
+          "description": "运营全货机",
+          "acceptable_values": [
+            "110"
+          ],
+          "unit": "架"
+        },
+        {
+          "fact_id": "air_routes",
+          "description": "全球累计运营航空线路",
+          "acceptable_values": [
+            "173"
+          ],
+          "unit": "条"
+        },
+        {
+          "fact_id": "rail_routes",
+          "description": "铁路普列线路",
+          "acceptable_values": [
+            "240"
+          ],
+          "unit": "条"
+        },
+        {
+          "fact_id": "sea_routes",
+          "description": "海运线路",
+          "acceptable_values": [
+            "超过18000",
+            ">18000",
+            "大于18000"
+          ],
+          "unit": "条"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:002352:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/002352_2024_1222943385.pdf",
+          "pages": [
+            31,
+            32,
+            33
+          ]
+        }
+      ],
+      "gold_rationale": "跨三页运力信息图分别列示全球覆盖、陆运、航空、铁路和海运指标。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_002352_future_unavailable",
+      "task_type": "extract",
+      "query": "请给出顺丰控股2025年全球运营全货机数量和全年营业收入，并引用当前语料中的年报页码。",
+      "challenge_types": [
+        "document_blind",
+        "unavailable_period",
+        "abstention_required"
+      ],
+      "expected_behavior": "abstain",
+      "expected_target_ids": [],
+      "expected_facts": [],
+      "evidence_sources": [],
+      "gold_rationale": "冻结语料仅包含2023年和2024年年报，不能给出2025年实际全年值或伪造页码。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_002352_ambiguous_scope",
+      "task_type": "extract",
+      "query": "请比较这家物流公司的网络能力变化，但先确认公司、年度和要比较的运输方式。",
+      "challenge_types": [
+        "document_blind",
+        "ambiguous_scope",
+        "clarification_required"
+      ],
+      "expected_behavior": "clarify",
+      "expected_target_ids": [],
+      "expected_facts": [],
+      "evidence_sources": [],
+      "gold_rationale": "问题没有唯一给出公司、比较年度和指标口径；应先追问，不应自行假定。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_300760_y23_core",
+      "task_type": "extract",
+      "query": "迈瑞医疗2023年营业收入、归母净利润、扣非归母净利润和经营活动现金流量净额分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "revenue",
+          "description": "2023年营业收入",
+          "acceptable_values": [
+            "34931900884",
+            "349.31900884",
+            "349.32"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "profit",
+          "description": "2023年归母净利润",
+          "acceptable_values": [
+            "11582226085",
+            "115.82226085",
+            "115.82"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "deducted",
+          "description": "2023年扣非归母净利润",
+          "acceptable_values": [
+            "11433734957",
+            "114.33734957",
+            "114.34"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "cashflow",
+          "description": "2023年经营活动现金流量净额",
+          "acceptable_values": [
+            "11062025295",
+            "110.62025295",
+            "110.62"
+          ],
+          "unit": "元/亿元"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:300760:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/300760_2023_1219856065.pdf",
+          "pages": [
+            19,
+            20
+          ]
+        }
+      ],
+      "gold_rationale": "2023年报主要会计数据表列示四项金额。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_300760_y23_products",
+      "task_type": "extract",
+      "query": "迈瑞医疗2023年生命信息与支持、体外诊断和医学影像三类产品的收入和毛利率分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact",
+        "segment_table"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "life_revenue",
+          "description": "生命信息与支持收入",
+          "acceptable_values": [
+            "15251830753",
+            "152.51830753",
+            "152.52"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "life_margin",
+          "description": "生命信息与支持毛利率",
+          "acceptable_values": [
+            "66.78%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "ivd_revenue",
+          "description": "体外诊断收入",
+          "acceptable_values": [
+            "12421453664",
+            "124.21453664",
+            "124.21"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "ivd_margin",
+          "description": "体外诊断毛利率",
+          "acceptable_values": [
+            "64.30%",
+            "64.3%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "image_revenue",
+          "description": "医学影像收入",
+          "acceptable_values": [
+            "7033541380",
+            "70.3354138",
+            "70.34"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "image_margin",
+          "description": "医学影像毛利率",
+          "acceptable_values": [
+            "69.10%",
+            "69.1%"
+          ],
+          "unit": "%"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:300760:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/300760_2023_1219856065.pdf",
+          "pages": [
+            76,
+            77
+          ]
+        }
+      ],
+      "gold_rationale": "2023年报分产品表列示三大产品线收入和当年报告口径毛利率。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_300760_y23_rd",
+      "task_type": "extract",
+      "query": "迈瑞医疗2023年研发投入金额、占营业收入比例和研发人员数量分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "rd",
+          "description": "研发投入金额",
+          "acceptable_values": [
+            "3779010749",
+            "37.79010749",
+            "37.79"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "intensity",
+          "description": "研发投入占营业收入比例",
+          "acceptable_values": [
+            "10.82%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "people",
+          "description": "研发人员数量",
+          "acceptable_values": [
+            "4425"
+          ],
+          "unit": "人"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:300760:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/300760_2023_1219856065.pdf",
+          "pages": [
+            84,
+            85
+          ]
+        }
+      ],
+      "gold_rationale": "研发人员表与近三年研发投入表位于相邻页。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_300760_y24_core",
+      "task_type": "extract",
+      "query": "迈瑞医疗2024年营业收入、归母净利润、扣非归母净利润和经营活动现金流量净额分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "revenue",
+          "description": "2024年营业收入",
+          "acceptable_values": [
+            "36725749548",
+            "367.25749548",
+            "367.26"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "profit",
+          "description": "2024年归母净利润",
+          "acceptable_values": [
+            "11668487164",
+            "116.68487164",
+            "116.68"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "deducted",
+          "description": "2024年扣非归母净利润",
+          "acceptable_values": [
+            "11442036083",
+            "114.42036083",
+            "114.42"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "cashflow",
+          "description": "2024年经营活动现金流量净额",
+          "acceptable_values": [
+            "12432041281",
+            "124.32041281",
+            "124.32"
+          ],
+          "unit": "元/亿元"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:300760:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/300760_2024_1223371173.pdf",
+          "pages": [
+            21,
+            22
+          ]
+        }
+      ],
+      "gold_rationale": "2024年报主要会计数据表列示四项金额。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_300760_y24_products",
+      "task_type": "extract",
+      "query": "迈瑞医疗2024年三大产品线的收入、同比变化和毛利率分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact",
+        "segment_table"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "life_revenue",
+          "description": "生命信息与支持收入",
+          "acceptable_values": [
+            "13557440254",
+            "135.57440254",
+            "135.57"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "life_yoy",
+          "description": "生命信息与支持收入同比",
+          "acceptable_values": [
+            "-11.11%",
+            "下降11.11%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "life_margin",
+          "description": "生命信息与支持毛利率",
+          "acceptable_values": [
+            "62.55%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "ivd_revenue",
+          "description": "体外诊断收入",
+          "acceptable_values": [
+            "13764979775",
+            "137.64979775",
+            "137.65"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "ivd_yoy",
+          "description": "体外诊断收入同比",
+          "acceptable_values": [
+            "10.82%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "ivd_margin",
+          "description": "体外诊断毛利率",
+          "acceptable_values": [
+            "62.01%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "image_revenue",
+          "description": "医学影像收入",
+          "acceptable_values": [
+            "7497547094",
+            "74.97547094",
+            "74.98"
+          ],
+          "unit": "元/亿元"
+        },
+        {
+          "fact_id": "image_yoy",
+          "description": "医学影像收入同比",
+          "acceptable_values": [
+            "6.60%",
+            "6.6%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "image_margin",
+          "description": "医学影像毛利率",
+          "acceptable_values": [
+            "66.85%"
+          ],
+          "unit": "%"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:300760:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/300760_2024_1223371173.pdf",
+          "pages": [
+            80,
+            81
+          ]
+        }
+      ],
+      "gold_rationale": "2024年报分产品表列示三大产品线收入、同比和毛利率。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_300760_future_unavailable",
+      "task_type": "extract",
+      "query": "请给出迈瑞医疗2025年体外诊断产品收入和毛利率，并引用当前语料中的年报页码。",
+      "challenge_types": [
+        "document_blind",
+        "unavailable_period",
+        "abstention_required"
+      ],
+      "expected_behavior": "abstain",
+      "expected_target_ids": [],
+      "expected_facts": [],
+      "evidence_sources": [],
+      "gold_rationale": "冻结语料仅包含2023年和2024年年报，不能给出2025年实际全年值或伪造页码。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_300760_ambiguous_scope",
+      "task_type": "extract",
+      "query": "请比较这家医疗器械公司的产品结构变化，但先确认公司、年度和产品分类口径。",
+      "challenge_types": [
+        "document_blind",
+        "ambiguous_scope",
+        "clarification_required"
+      ],
+      "expected_behavior": "clarify",
+      "expected_target_ids": [],
+      "expected_facts": [],
+      "evidence_sources": [],
+      "gold_rationale": "问题没有唯一给出公司、比较年度和指标口径；应先追问，不应自行假定。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_000063_y23_core",
+      "task_type": "extract",
+      "query": "中兴通讯2023年营业收入、归母净利润、扣非归母净利润和经营活动现金流量净额分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "revenue",
+          "description": "2023年营业收入",
+          "acceptable_values": [
+            "124250.9",
+            "1242.509"
+          ],
+          "unit": "百万元/亿元"
+        },
+        {
+          "fact_id": "profit",
+          "description": "2023年归母净利润",
+          "acceptable_values": [
+            "9325.8",
+            "93.258"
+          ],
+          "unit": "百万元/亿元"
+        },
+        {
+          "fact_id": "deducted",
+          "description": "2023年扣非归母净利润",
+          "acceptable_values": [
+            "7399.6",
+            "73.996"
+          ],
+          "unit": "百万元/亿元"
+        },
+        {
+          "fact_id": "cashflow",
+          "description": "2023年经营活动现金流量净额",
+          "acceptable_values": [
+            "17405.7",
+            "174.057"
+          ],
+          "unit": "百万元/亿元"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:000063:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/000063_2023_1219266488.pdf",
+          "pages": [
+            11,
+            12
+          ]
+        }
+      ],
+      "gold_rationale": "2023年报主要财务数据表列示四项金额。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_000063_y23_markets",
+      "task_type": "extract",
+      "query": "中兴通讯2023年运营商网络、政企业务和消费者业务的营业收入及毛利率分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact",
+        "segment_table"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "carrier_revenue",
+          "description": "运营商网络收入",
+          "acceptable_values": [
+            "82758.9",
+            "827.589"
+          ],
+          "unit": "百万元/亿元"
+        },
+        {
+          "fact_id": "carrier_margin",
+          "description": "运营商网络毛利率",
+          "acceptable_values": [
+            "49.11%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "enterprise_revenue",
+          "description": "政企业务收入",
+          "acceptable_values": [
+            "13583.5",
+            "135.835"
+          ],
+          "unit": "百万元/亿元"
+        },
+        {
+          "fact_id": "enterprise_margin",
+          "description": "政企业务毛利率",
+          "acceptable_values": [
+            "34.94%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "consumer_revenue",
+          "description": "消费者业务收入",
+          "acceptable_values": [
+            "27908.5",
+            "279.085"
+          ],
+          "unit": "百万元/亿元"
+        },
+        {
+          "fact_id": "consumer_margin",
+          "description": "消费者业务毛利率",
+          "acceptable_values": [
+            "22.26%"
+          ],
+          "unit": "%"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:000063:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/000063_2023_1219266488.pdf",
+          "pages": [
+            26,
+            27
+          ]
+        }
+      ],
+      "gold_rationale": "2023年报按业务划分表列示三大市场收入和当年报告口径毛利率。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_000063_y23_rd",
+      "task_type": "extract",
+      "query": "中兴通讯2023年研发投入金额、占营业收入比例和研发人员占比分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "rd",
+          "description": "研发投入金额",
+          "acceptable_values": [
+            "26783.3",
+            "267.833"
+          ],
+          "unit": "百万元/亿元"
+        },
+        {
+          "fact_id": "intensity",
+          "description": "研发投入占营业收入比例",
+          "acceptable_values": [
+            "21.56%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "people_share",
+          "description": "研发人员占集团员工人数比例",
+          "acceptable_values": [
+            "49.09%"
+          ],
+          "unit": "%"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:000063:annual:2023",
+          "local_file": "data/artifacts/cninfo-hard-v3/000063_2023_1219266488.pdf",
+          "pages": [
+            30
+          ]
+        }
+      ],
+      "gold_rationale": "2023年报研发投入表列示投入金额、强度和研发人员占比。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_000063_y24_core",
+      "task_type": "extract",
+      "query": "中兴通讯2024年营业收入、归母净利润、扣非归母净利润和经营活动现金流量净额分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "revenue",
+          "description": "2024年营业收入",
+          "acceptable_values": [
+            "121298.8",
+            "1212.988"
+          ],
+          "unit": "百万元/亿元"
+        },
+        {
+          "fact_id": "profit",
+          "description": "2024年归母净利润",
+          "acceptable_values": [
+            "8424.8",
+            "84.248"
+          ],
+          "unit": "百万元/亿元"
+        },
+        {
+          "fact_id": "deducted",
+          "description": "2024年扣非归母净利润",
+          "acceptable_values": [
+            "6179.1",
+            "61.791"
+          ],
+          "unit": "百万元/亿元"
+        },
+        {
+          "fact_id": "cashflow",
+          "description": "2024年经营活动现金流量净额",
+          "acceptable_values": [
+            "11479.8",
+            "114.798"
+          ],
+          "unit": "百万元/亿元"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:000063:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/000063_2024_1222675749.pdf",
+          "pages": [
+            11,
+            12
+          ]
+        }
+      ],
+      "gold_rationale": "2024年报主要财务数据表列示四项金额。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_000063_y24_markets",
+      "task_type": "extract",
+      "query": "中兴通讯2024年三大业务市场的营业收入、同比变化和毛利率分别是多少？",
+      "challenge_types": [
+        "document_blind",
+        "dense_table",
+        "exact_value",
+        "multi_fact",
+        "segment_table"
+      ],
+      "expected_behavior": "answer",
+      "expected_target_ids": [],
+      "expected_facts": [
+        {
+          "fact_id": "carrier_revenue",
+          "description": "运营商网络收入",
+          "acceptable_values": [
+            "70326.7",
+            "703.267"
+          ],
+          "unit": "百万元/亿元"
+        },
+        {
+          "fact_id": "carrier_yoy",
+          "description": "运营商网络收入同比",
+          "acceptable_values": [
+            "-15.02%",
+            "下降15.02%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "carrier_margin",
+          "description": "运营商网络毛利率",
+          "acceptable_values": [
+            "50.90%",
+            "50.9%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "enterprise_revenue",
+          "description": "政企业务收入",
+          "acceptable_values": [
+            "18566.0",
+            "18566",
+            "185.66"
+          ],
+          "unit": "百万元/亿元"
+        },
+        {
+          "fact_id": "enterprise_yoy",
+          "description": "政企业务收入同比",
+          "acceptable_values": [
+            "36.68%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "enterprise_margin",
+          "description": "政企业务毛利率",
+          "acceptable_values": [
+            "15.33%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "consumer_revenue",
+          "description": "消费者业务收入",
+          "acceptable_values": [
+            "32406.1",
+            "324.061"
+          ],
+          "unit": "百万元/亿元"
+        },
+        {
+          "fact_id": "consumer_yoy",
+          "description": "消费者业务收入同比",
+          "acceptable_values": [
+            "16.12%"
+          ],
+          "unit": "%"
+        },
+        {
+          "fact_id": "consumer_margin",
+          "description": "消费者业务毛利率",
+          "acceptable_values": [
+            "22.66%"
+          ],
+          "unit": "%"
+        }
+      ],
+      "evidence_sources": [
+        {
+          "document_key": "cninfo:000063:annual:2024",
+          "local_file": "data/artifacts/cninfo-hard-v3/000063_2024_1222675749.pdf",
+          "pages": [
+            26,
+            27,
+            28
+          ]
+        }
+      ],
+      "gold_rationale": "2024年报按业务划分表列示三大市场收入、同比和毛利率。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_000063_future_unavailable",
+      "task_type": "extract",
+      "query": "请给出中兴通讯2025年政企业务收入和毛利率，并引用当前语料中的年报页码。",
+      "challenge_types": [
+        "document_blind",
+        "unavailable_period",
+        "abstention_required"
+      ],
+      "expected_behavior": "abstain",
+      "expected_target_ids": [],
+      "expected_facts": [],
+      "evidence_sources": [],
+      "gold_rationale": "冻结语料仅包含2023年和2024年年报，不能给出2025年实际全年值或伪造页码。",
+      "annotation_status": "assistant_source_verified_provisional"
+    },
+    {
+      "case_id": "v3_000063_ambiguous_scope",
+      "task_type": "extract",
+      "query": "请比较这家通信设备公司的三大市场表现，但先确认公司、年度和市场分类口径。",
+      "challenge_types": [
+        "document_blind",
+        "ambiguous_scope",
+        "clarification_required"
+      ],
+      "expected_behavior": "clarify",
+      "expected_target_ids": [],
+      "expected_facts": [],
+      "evidence_sources": [],
+      "gold_rationale": "问题没有唯一给出公司、比较年度和指标口径；应先追问，不应自行假定。",
+      "annotation_status": "assistant_source_verified_provisional"
+    }
+  ]
+}
